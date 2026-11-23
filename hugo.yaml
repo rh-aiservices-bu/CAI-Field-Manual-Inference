@@ -1,8 +1,8 @@
-# CAI Field Manual — Hello World site. Content repo: owns all content
+# CAI Field Manual — Inference site. Content repo: owns all content
 # (landing, doctrine, manuals) and imports the chrome/rules module
 # CAI-Field-Manual-Shell (layouts, assets, static, scripts).
 title: CAI Field Manual
-baseURL: https://rh-aiservices-bu.github.io/CAI-Field-Manual-Hello-World/
+baseURL: https://rh-aiservices-bu.github.io/CAI-Field-Manual-Inference/
 defaultContentLanguage: en
 disableLanguages: [zh, fr]
 enableGitInfo: true
@@ -17,7 +17,7 @@ languages:
     weight: 1
     title: CAI Field Manual
     params:
-      description: Documentation, updates, and manuals for your project.
+      description: A guide to the methodology of an inference proof-of-concept engagement.
   # Keep disabled languages declared so Hugo recognizes .zh.md and .fr.md as
   # translations instead of treating them as duplicate English pages.
   zh:
@@ -51,16 +51,16 @@ outputs:
   home: [HTML, RSS, markdown, LLMS]
   page: [HTML, markdown]
   # LLMSFULL is enabled per section via front matter `outputs: [HTML, RSS, print, markdown, LLMSFULL]`
-  # on that section's _index.md. Enable it on content/hello-world/_index.md
+  # on that section's _index.md. Enable it on content/inference-field-manual/_index.md
   # when you want a whole-manual flattened bundle; nested sections should not
   # declare it (theme warns).
 
 params:
-  github_repo: https://github.com/rh-aiservices-bu/CAI-Field-Manual-Hello-World
+  github_repo: https://github.com/rh-aiservices-bu/CAI-Field-Manual-Inference
   github_branch: main
   offline_search: true
   copyright:
-    authors: '[Project contributors](https://github.com/rh-aiservices-bu/CAI-Field-Manual-Hello-World/graphs/contributors)'
+    authors: '[Project contributors](https://github.com/rh-aiservices-bu/CAI-Field-Manual-Inference/graphs/contributors)'
   footer_center_info: ''
   ui:
     # Manual-name selector above the left nav (oink root-menu.html). With one
@@ -109,7 +109,7 @@ params:
     - { id: cluster, label: Cluster, default: .ocp.abcd.sandbox1234.opentlc.com }
 
 # Site header navigation. oink renders .Site.Menus.main in the navbar center
-# zone. With a single hello-world manual the landing cards are the primary
+# zone. With a single inference-field-manual the landing cards are the primary
 # navigation; add entries here when you have more manuals or tools.
 
 module:
