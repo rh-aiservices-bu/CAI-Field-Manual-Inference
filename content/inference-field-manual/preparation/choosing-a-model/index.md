@@ -1,5 +1,5 @@
 ---
-title: Choosing a Model
+title: Choosing a Model (Coming soon)
 description: Matching a model to the use case.
 weight: 30
 icon: fa-solid fa-robot
