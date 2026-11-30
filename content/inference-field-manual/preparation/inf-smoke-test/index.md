@@ -4,30 +4,98 @@ description: A known-good starting point, early — confirm the environment work
 weight: 10
 icon: fa-solid fa-vial
 ---
-This section is focussed on confirming that your environment is in a known good state before we address anything else.
-
-## Run run-smoke-test.sh
-
-```bash
-git clone <something>
-cd <somewhere>
-```
-
-```bash
-./scripts/run-smoke-test.sh
-```
+This section is focussed on confirming that your environment is in a known good state before we address anything else. In aid of this, the [smoke test script](https://github.com/rh-aiservices-bu/CAI-Field-Manual-Inference/blob/main/scripts/inf-smoke-test.sh) is included in this repo.
 
 ## What it tests
 
 - Infrastructure health - Environment, Node health, Operator health
-- Stack configuration - whether models will be deployed with RHOAI MaaS, RHOAI basic, or RHAII.
+- Stack configuration - Whether models will be deployed with RHOAI MaaS or RHOAI basic.
 - Deploy a simulator model - Create a temporary CPU-Only model and wait until it's Ready.
 - Deploy a small GPU model - Create a small temporary GPU model and wait until it's Ready.
 - Inference request - Ensure inference requests work, both external and internal from the environment.
-- Checks metrics - Ensure metrics are being accurately collected about the model 
+- MaaS gateway request - If RHOAI MaaS is enabled, additionally provision a MaaS API key and send a request through the MaaS gateway, to prove that path independently of the direct gateway request above.
+- Checks metrics - Ensure metrics are being accurately collected about the model.
+
+> [!NOTE]
+> The script checks health, it doesn't install anything. Any issues will be flagged, but not fixed automatically.
 
 ## Pre Reqs
 
+- `oc` logged in to the target cluster (`oc whoami` succeeds).
+- Permission to create/delete a namespace — the script owns the `inf-smoke-test` namespace and deletes it on exit.
+- RHOAI/RHAII already installed, with a `DataScienceCluster` present.
+- At least one node labelled `nvidia.com/gpu.present=true`, for the GPU model check.
+- Outbound image pulls allowed for `ghcr.io/llm-d/llm-d-inference-sim`, `registry.redhat.io/rhai/modelcar-granite-4-0-h-tiny-fp8-dynamic`, and `registry.redhat.io/rhaii/vllm-cuda-rhel9`.
+- `curl` available locally.
+- If RHOAI MaaS is enabled: permission to create a `MaaSModelRef`, `MaaSAuthPolicy`, and `MaaSSubscription`, and to provision a MaaS API key. The `MaaSAuthPolicy`/`MaaSSubscription` live in the cluster's shared MaaS tenant namespace (not `inf-smoke-test`) — the script names them uniquely and deletes them on exit, but it is touching shared state, not just its own namespace.
+
+## Run inf-smoke-test.sh
+
+```bash
+git clone https://github.com/rh-aiservices-bu/CAI-Field-Manual-Inference.git
+cd CAI-Field-Manual-Inference
+```
+
+```bash
+./scripts/inf-smoke-test.sh [--no-cleanup]
+```
+
+Pass `--no-cleanup` to leave the `inf-smoke-test` namespace and its models running afterwards, in case you want to poke around; by default the script deletes the namespace on exit, pass or fail.
+
 ## Expected Output
+
+Everything working:
+
+```
+[INFO] Checking prerequisites...
+[ OK ] oc CLI present, logged in as admin against https://api.ocp.example.com:6443
+[INFO] Checking node health...
+[ OK ] 8 node(s), all Ready
+[INFO] Checking cluster operator health...
+[ OK ] no cluster operators report Degraded=True
+[INFO] Checking Red Hat OpenShift AI (RHOAI) operator health...
+[ OK ] clusterserviceversion.operators.coreos.com/rhods-operator.3.5.4 phase is Succeeded
+[INFO] Checking DataScienceCluster readiness...
+[ OK ] datasciencecluster.datasciencecluster.opendatahub.io/default-dsc Ready condition is True
+[INFO] Checking stack configuration...
+[ OK ] stack: RHOAI with Models-as-a-Service (MaaS) enabled
+[INFO] Deploying CPU-only simulator model (cpu-simulator)...
+[ OK ] LLMInferenceService/cpu-simulator is Ready
+[INFO] Deploying small GPU model (granite-tiny-gpu)...
+[ OK ] LLMInferenceService/granite-tiny-gpu is Ready
+[INFO] Checking inference requests (external and internal)...
+[ OK ] external inference request to http://<gateway-host>/inf-smoke-test/cpu-simulator returned HTTP 200
+[ OK ] internal inference request to http://openshift-ai-inference-openshift-default.openshift-ingress.svc.cluster.local/inf-smoke-test/cpu-simulator returned HTTP 200
+[INFO] Checking inference request through the MaaS gateway...
+[ OK ] MaaS gateway inference request to https://<maas-gateway-host> for publishers/inf-smoke-test/models/facebook/opt-125m returned HTTP 200
+[INFO] Checking that model metrics are being collected...
+[ OK ] vllm:num_requests_running metric found for cpu-simulator in namespace inf-smoke-test
+
+[ OK ] smoke test passed so far
+```
+
+> [!NOTE]
+> The GPU model step can take up to ~12 minutes on a cold node (pulling the modelcar and the vLLM image); it's fast on subsequent runs once those images are cached.
+
+> [!NOTE]
+> The MaaS gateway step only runs when stack configuration detects MaaS is enabled; on RHOAI basic it's skipped entirely.
+
+Something broken — here the GPU model didn't come up in time, but the script keeps going and still reports everything else:
+
+```
+[INFO] Deploying small GPU model (granite-tiny-gpu)...
+[FAIL] LLMInferenceService/granite-tiny-gpu did not become Ready within 900s
+[INFO] Checking inference requests (external and internal)...
+[ OK ] external inference request to http://<gateway-host>/inf-smoke-test/cpu-simulator returned HTTP 200
+[ OK ] internal inference request to http://openshift-ai-inference-openshift-default.openshift-ingress.svc.cluster.local/inf-smoke-test/cpu-simulator returned HTTP 200
+[INFO] Checking inference request through the MaaS gateway...
+[ OK ] MaaS gateway inference request to https://<maas-gateway-host> for publishers/inf-smoke-test/models/facebook/opt-125m returned HTTP 200
+[INFO] Checking that model metrics are being collected...
+[ OK ] vllm:num_requests_running metric found for cpu-simulator in namespace inf-smoke-test
+
+[FAIL] smoke test FAILED — see above for details
+```
+
+Every `[FAIL]` line also prints the relevant `oc` output (conditions, events, or HTTP status) straight to stderr, so the cause is visible without re-running anything by hand. The script exits non-zero if anything failed.
 
 
