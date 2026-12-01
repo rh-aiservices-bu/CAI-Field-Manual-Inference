@@ -6,7 +6,7 @@
 #
 # Usage: ./deploy-small-cpu-model.sh [--replicas N] [--enable-llmd] [--enable-maas]
 #   --replicas N     Number of replicas to deploy (default: 1).
-#   --enable-llmd    Add `scheduler: {}` so the model is scheduled via llm-d.
+#   --enable-llmd    Add `router.scheduler: {}` so the model is scheduled via llm-d.
 #   --enable-maas    Route through maas-default-gateway instead of the plain
 #                     route (requires RHOAI MaaS enabled on the cluster).
 #
@@ -96,13 +96,12 @@ else
     route: {}"
 fi
 
-# scheduler is a sibling of router/model/replicas/template under spec, and is
-# only added at all with --enable-llmd — omitted entirely otherwise, same as
-# the doc's plain manifest.
-scheduler_block=""
+# scheduler nests under router (alongside gateway/route), and is only added
+# at all with --enable-llmd — omitted entirely otherwise, same as the doc's
+# plain manifest.
 if [[ "${ENABLE_LLMD}" == true ]]; then
-  scheduler_block="
-  scheduler: {}"
+  router_block="${router_block}
+    scheduler: {}"
 fi
 
 info "Deploying ${MODEL_NAME} (replicas=${REPLICAS}, llm-d=${ENABLE_LLMD}, maas=${ENABLE_MAAS})..."
@@ -119,7 +118,7 @@ spec:
     uri: 'hf://qwen/qwen3-0.6b'
   replicas: ${REPLICAS}
   router:
-${router_block}${scheduler_block}
+${router_block}
   template:
     containers:
       - env:

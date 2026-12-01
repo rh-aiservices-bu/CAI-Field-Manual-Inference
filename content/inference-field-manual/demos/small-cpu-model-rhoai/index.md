@@ -22,12 +22,12 @@ The [`deploy-small-cpu-model.sh`](https://github.com/rh-aiservices-bu/CAI-Field-
 ```
 
 - `--replicas N` — number of replicas (default: `1`).
-- `--enable-llmd` — add `scheduler: {}` so the model is scheduled via llm-d.
+- `--enable-llmd` — add `router.scheduler: {}` so the model is scheduled via llm-d.
 - `--enable-maas` — route through `maas-default-gateway` instead of the plain route (needs RHOAI MaaS enabled).
 
 With no flags, the deployed manifest is identical to the one in "Manual Deploy" below, except the `vllm-cpu-rhel9` image tag — the script reads the installed RHOAI version (`rhods-operator` CSV) and uses its major.minor as the tag, rather than a hardcoded version.
 
-## Manual Deploy
+## Manual Deployment
 
 This is how you can deploy the CPU model manually, if you wanted to understand how it worked. 
 
@@ -117,3 +117,5 @@ If you want to make the model accessible via MaaS, you can change the CR above t
           namespace: openshift-ingress
     route: {}"
 ```
+
+To inference with the model in this state, you will need to create a MaaS Subscription and API key to authenticate with the model. The endpoint will also change to be the generic MaaS one. More details can be found either in the [docs](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#use-models-as-a-service_maas-deploy) or the [MaaS Field Manual](https://rh-aiservices-bu.github.io/CAI-Field-Manual-MaaS/).
