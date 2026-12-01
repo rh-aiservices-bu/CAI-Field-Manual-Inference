@@ -1,5 +1,5 @@
 ---
-title: Optimisations (optional)
+title: Further Optimisation
 description: Further optional llm-d optimisations — P/D disaggregation and wide expert parallelism.
 weight: 30
 icon: fa-solid fa-bolt
