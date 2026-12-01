@@ -196,6 +196,34 @@ check_stack_configuration() {
   fi
 }
 
+check_ai_inference_gateway() {
+  info "Checking the AI inference gateway (Gateway/openshift-ai-inference)..."
+
+  # This is the default, non-MaaS entrypoint: an LLMInferenceService with no
+  # router.gateway.refs set is attached here automatically by KServe (see
+  # check_deploy_simulator_model/check_deploy_gpu_model below). It has to
+  # exist and be healthy before any model deployed that way is reachable,
+  # independent of whether MaaS is also enabled.
+  if ! oc get gateway openshift-ai-inference -n openshift-ingress >/dev/null 2>&1; then
+    fail "no Gateway/openshift-ai-inference found in openshift-ingress — models deployed without an explicit router.gateway.refs won't be reachable"
+    mark_failed
+    return
+  fi
+
+  local accepted programmed
+  accepted="$(oc get gateway openshift-ai-inference -n openshift-ingress -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}' 2>/dev/null)"
+  programmed="$(oc get gateway openshift-ai-inference -n openshift-ingress -o jsonpath='{.status.conditions[?(@.type=="Programmed")].status}' 2>/dev/null)"
+
+  if [[ "${accepted}" != "True" || "${programmed}" != "True" ]]; then
+    fail "Gateway/openshift-ai-inference is unhealthy (Accepted=${accepted:-<none>}, Programmed=${programmed:-<none>})"
+    oc get gateway openshift-ai-inference -n openshift-ingress -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.status}{" "}{.reason}{"\n"}{end}' >&2 || true
+    mark_failed
+    return
+  fi
+
+  ok "Gateway/openshift-ai-inference is Accepted and Programmed"
+}
+
 ensure_namespace() {
   if ! oc get namespace "${NAMESPACE}" >/dev/null 2>&1; then
     info "Creating namespace ${NAMESPACE}..."
@@ -791,6 +819,7 @@ main() {
   check_node_health
   check_operator_health
   check_stack_configuration
+  check_ai_inference_gateway
   check_deploy_simulator_model
   check_deploy_gpu_model
   check_inference_request

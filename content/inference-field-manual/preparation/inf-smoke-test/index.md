@@ -10,6 +10,7 @@ This section is focussed on confirming that your environment is in a known good 
 
 - Infrastructure health - Environment, Node health, Operator health
 - Stack configuration - Whether models will be deployed with RHOAI MaaS or RHOAI basic.
+- AI inference gateway - Confirm `Gateway/openshift-ai-inference` exists in `openshift-ingress` and is `Accepted`/`Programmed`. This is the default, non-MaaS entrypoint models attach to.
 - Deploy a simulator model - Create a temporary CPU-Only model and wait until it's Ready.
 - Deploy a small GPU model - Create a small temporary GPU model and wait until it's Ready.
 - Inference request - Ensure inference requests work, both external and internal from the environment.
@@ -44,6 +45,9 @@ Pass `--no-cleanup` to leave the `inf-smoke-test` namespace and its models runni
 
 ## Expected Output
 
+> [!NOTE]
+> Execution takes about 10 minutes.
+
 Everything working:
 
 ```
@@ -59,6 +63,8 @@ Everything working:
 [ OK ] datasciencecluster.datasciencecluster.opendatahub.io/default-dsc Ready condition is True
 [INFO] Checking stack configuration...
 [ OK ] stack: RHOAI with Models-as-a-Service (MaaS) enabled
+[INFO] Checking the AI inference gateway (Gateway/openshift-ai-inference)...
+[ OK ] Gateway/openshift-ai-inference is Accepted and Programmed
 [INFO] Deploying CPU-only simulator model (cpu-simulator)...
 [ OK ] LLMInferenceService/cpu-simulator is Ready
 [INFO] Deploying small GPU model (granite-tiny-gpu)...
@@ -83,6 +89,8 @@ Everything working:
 Something broken — here the GPU model didn't come up in time, but the script keeps going and still reports everything else:
 
 ```
+[INFO] Checking the AI inference gateway (Gateway/openshift-ai-inference)...
+[ OK ] Gateway/openshift-ai-inference is Accepted and Programmed
 [INFO] Deploying small GPU model (granite-tiny-gpu)...
 [FAIL] LLMInferenceService/granite-tiny-gpu did not become Ready within 900s
 [INFO] Checking inference requests (external and internal)...
