@@ -1,5 +1,5 @@
 ---
-title: GuideLLM / Performance Benchmarking
+title: Performance Benchmarking
 description: Benchmarking a model deployment's performance with GuideLLM.
 weight: 30
 icon: fa-solid fa-flask
@@ -23,3 +23,6 @@ This should be your main benchmarking tool when testing a model deployment's per
 ```
 
 The vLLM project provides [a guide](https://vllm-project.github.io/guidellm/main/examples/optimal_concurrency/) on how you can use GuideLLM to find an optimal concurrency limit and operator point for your model deployment. This in turn will also give you benchmark metrics to compare against when optimising the model's deployment.
+
+
+## GuideLLM
