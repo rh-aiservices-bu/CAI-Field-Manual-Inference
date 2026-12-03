@@ -1,7 +1,6 @@
 ---
 title: vLLM
-description: Upstream vLLM, versions, and the Red Hat AI Inference (RHAII) build.
+description: What it is, how to use it and how to tune it.
 weight: 40
 icon: fa-solid fa-microchip
 ---
-**TODO**
