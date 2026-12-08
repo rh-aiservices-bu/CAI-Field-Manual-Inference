@@ -34,6 +34,17 @@ Collect review comments about the manual here; this branch (review/erwan) is jus
 
   **Seed list (candidates from grep of content/, counts in parens — NOT finalized definitions; owner to confirm canonical expansions):** RHOAI (62) — Red Hat OpenShift AI; RHAII (18) — Red Hat AI Inference; RHAIE (1) — Red Hat AI Inference Server? (used in vllm/overview, expansion unconfirmed); RH — Red Hat; vLLM (104); llm-d (66); MAAS (62) — model-as-a-service?; KServe (14); OCP (2) — OpenShift Container Platform; PVC (17) — persistent volume claim; KV-cache (20); FP8 (40) / INT8 (1) — quantization formats; SLO (7); TTFT (5) / TPOT (4) / ITL (49) — latency metrics; HF (1) — Hugging Face.
 
+### Content > Version wording (2026-12-07)
+- [ ] 2026-12-07 — Erwan — version wording: "3.X" in hero subtitle not useful
+
+  **Current.** `data/home.yaml` → `hero.lead` (line 8): "Understand model deployments with Red Hat OpenShift AI and Red Hat AI Inference 3.X". Only occurrence of "3.X" in the repo (grep of `data/`, `content/`).
+
+  **Why.** "3.X" is vague: it neither states which minor version the manual targets nor which it covers. User intent: assume version 3 as the baseline, and qualify per-version differences explicitly instead of a blanket "3.X" label.
+
+  **Variant axis exists but is unwired.** `hugo.yaml` → `params.variants` (lines 79–91) already defines a `version` axis (label "RHAIE Version", default 3.6, options all / 3.4 / 3.5 / 3.6, status "RHAIE {value}" / "all versions"), but grep of `content/` finds zero `{{< variant` shortcodes — nothing uses it yet. Note the axis label says RHAIE (server) while the subtitle names Red Hat AI Inference; confirm which version numbering applies when wiring.
+
+  **Action.** 1) Update `hero.lead` to drop "3.X" — e.g. "…Red Hat AI Inference 3" or no version suffix (needs decision on exact subtitle wording). 2) Establish convention: plain prose assumes version 3; points that actually diverge by minor version go in `{{< variant version "…" >}}` blocks so the toggle surfaces them per 3.4 / 3.5 / 3.6.
+
 
 ## Resolved
 
