@@ -25,6 +25,16 @@ Collect review comments about the manual here; this branch (review/erwan) is jus
 
   **Issue 2 — CTA label uses wrong term (needs decision).** Hero button reads "Start the playbook" (`data/home.yaml` → `hero.actions[0].label`, line 10). "Playbook" is not the right term for this manual — propose "Start the manual" / "Open the manual" / "Start reading". Note the term also appears in `data/home.yaml` → `cards.eyebrow: Playbook` (line 13); fix consistently once a label is chosen. Site config (`hugo.yaml`) and `content/` contain no other occurrences.
 
+### Content > Glossary / Acronyms (2026-12-07)
+- [ ] 2026-12-07 — Erwan — missing acronym/glossary page (RH, RHOAI, RHAII, RHAIE, …) — needs content decision (owner to supply canonical expansions)
+
+  **Why.** Acronyms are used throughout the manual but never defined in one place. `_index.md` (line 11) is the only spot that expands RHOAI/RHAII, and terms like RHAIE (vllm/overview), MAAS, KServe, llm-d, vLLM appear with no definition anywhere. Readers new to the RH AI portfolio hit unknown terms on first pages; a glossary would also improve search/discovery and make audits easier (grep-able single source of terms).
+
+  **Proposal.** Add a dedicated glossary page, e.g. `content/inference-field-manual/reference/glossary/` (new top-level section) or `content/inference-field-manual/additional-help/glossary/` — note `additional-help/` is already linked from `data/home.yaml` line 61 ("Additional Support" card) but the directory does not exist yet, so hosting it there would also fix that dangling link. Format: canonical expansion + one-line definition per term, alphabetical. Link it from the intro/preparation section and consider a Shell-level shared glossary if other CAI Field Manuals reuse the same terms (RHOAI, RHAII are cross-manual).
+
+  **Seed list (candidates from grep of content/, counts in parens — NOT finalized definitions; owner to confirm canonical expansions):** RHOAI (62) — Red Hat OpenShift AI; RHAII (18) — Red Hat AI Inference; RHAIE (1) — Red Hat AI Inference Server? (used in vllm/overview, expansion unconfirmed); RH — Red Hat; vLLM (104); llm-d (66); MAAS (62) — model-as-a-service?; KServe (14); OCP (2) — OpenShift Container Platform; PVC (17) — persistent volume claim; KV-cache (20); FP8 (40) / INT8 (1) — quantization formats; SLO (7); TTFT (5) / TPOT (4) / ITL (49) — latency metrics; HF (1) — Hugging Face.
+
+
 ## Resolved
 
 _(move resolved findings here with a short resolution note)_
