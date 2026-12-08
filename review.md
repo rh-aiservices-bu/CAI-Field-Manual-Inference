@@ -99,6 +99,25 @@ Collect review comments about the manual here; this branch (review/erwan) is jus
   3. Rewrite flagged sentences per the humanizer skill: split the aside into its own sentence or use a colon/parentheses; keep code blocks, commands, and `flag` — description bullets (if we keep that convention) intact.
   4. Keep it low: add the lint step as a CI/pre-commit check so the count can't drift back up.
 
+### Content > Smoke test / prerequisites (2026-12-07)
+- [ ] 2026-12-07 — Erwan — unclear what is assumed done before "inference smoke test"; state RHOAI pre-req + required user/role
+
+  **Position in the manual.** Preparation is the section right after background-knowledge (weights: landing 10 → background-knowledge 20 → preparation 30), and `preparation/inf-smoke-test/` is its first page (weight 10). So this is the first page a reader can actually run, and nothing before it installs or configures anything.
+
+  **What the page currently says** (`content/inference-field-manual/preparation/inf-smoke-test/index.md`). It does have a "Pre Reqs" block (lines 23–31), so the reader isn't starting totally blind:
+
+  - Line 25: "`oc` logged in to the target cluster (`oc whoami` succeeds)."
+  - Line 26: "Permission to create/delete a namespace — the script owns the `inf-smoke-test` namespace and deletes it on exit."
+  - Line 27: "RHOAI/RHAII already installed, with a `DataScienceCluster` present."
+
+  **Gap 1 — "already installed" (line 27) names an end state but no origin.** Installing RHOAI is not covered anywhere in this manual (grep of `content/`: no install/setup page; background-knowledge is only the stack diagram + reading materials). The only anchor is the manual-level note `_index.md:18` pointing to official RHOAI docs as companion. A reader landing on the smoke test cannot tell whether they should have installed RHOAI already, whether the manual was supposed to do it, or whether a partially configured cluster is a valid target. Line 7's framing ("confirming that your environment is in a known good state") implies a pre-existing good state but never says whose job it was to create it.
+
+  **Gap 2 — required user/role never stated.** Line 25's bar (`oc whoami` succeeds) passes for any authenticated user, but the script reads cluster-scoped resources: nodes (`scripts/inf-smoke-test.sh:85`), `clusteroperators` (:103), the `rhods-operator` CSV in `redhat-ods-operator` (:117), `DataScienceCluster` (:137), `aitenant -A` (:185), and `Gateway/openshift-ai-inference` in `openshift-ingress` (:207) — plus the writes already disclosed on the page (create/delete `inf-smoke-test`, LLMInferenceServices, MaaS CRs in the shared tenant namespace; index.md:26,31). None of that is available to a plain project developer; the sample output says "logged in as admin" (index.md:55) without defining what admin means. A reader with a developer login will get a cascade of `[FAIL]`s that look like a broken cluster but are just RBAC.
+
+  **Action 1 — add an explicit prerequisites framing at the top of the smoke-test page.** Before the "Pre Reqs" list, state: this manual assumes a running, functional RHOAI 3 (per the version convention in the Version wording finding) already installed and configured on an OpenShift cluster; installing RHOAI is out of scope and covered by the official docs (link the same target as `_index.md:18`). Add a "if you haven't installed RHOAI yet, do that first, then come back" sentence. Where behavior differs by minor version — the MaaS config key does (`kserve.modelsAsService` vs `aigateway.modelsAsAService`, script lines 173–174) — use a `{{< variant version >}}` block (axis exists in `hugo.yaml` lines 79–91, currently unwired per the Version wording finding).
+
+  **Action 2 — state the required identity (needs content decision; requires upstream confirmation).** Given the read/write surface above, the honest statement today is "cluster-admin (or an equivalent role granting cluster-scoped read + namespace create/delete + write access to the shared MaaS tenant namespace)". The page should say which, e.g. a first bullet "log in as cluster-admin; the script needs cluster-scoped reads of nodes/clusteroperators/DataScienceCluster and creates/deletes a namespace". Then decide explicitly: cluster-admin vs kubeadmin vs a dedicated serviceaccount with an aggregated role — if a dedicated SA is wanted, the script must ship the RBAC manifest, which it does not today (no Role/RoleBinding in `scripts/inf-smoke-test.sh`). Also state on the page that the script creates projects (the `inf-smoke-test` namespace) and models (implied by index.md lines 14–15) and touches shared state (line 31 covers this), so an approver can judge the blast radius.
+
 ## Resolved
 
 _(move resolved findings here with a short resolution note)_
