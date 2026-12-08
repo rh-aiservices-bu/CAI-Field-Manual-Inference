@@ -847,6 +847,21 @@ check_metrics() {
   token="$(oc whoami -t 2>/dev/null)"
   query="vllm:num_requests_running{namespace=\"${NAMESPACE}\",llm_isvc_name=\"${SIMULATOR_NAME}\"}"
 
+  # Lightweight/SNO clusters often have the openshift-user-workload-monitoring
+  # namespace but no Prometheus in it (only openshift-monitoring/k8s), so
+  # PodMonitors created by the LLMInferenceService are never scraped — the
+  # thanos query will always return empty. Detect this and degrade to a soft
+  # skip rather than failing the whole smoke test. Note: oc get with no
+  # results still exits 0, so check the item list, not the exit code.
+  if [[ -z "$(oc get prometheus -n openshift-user-workload-monitoring -o jsonpath='{.items[*].metadata.name}' 2>/dev/null)" ]]; then
+    if oc get namespace openshift-user-workload-monitoring >/dev/null 2>&1; then
+      info "Skipping metrics check — no Prometheus in openshift-user-workload-monitoring (only k8s Prometheus present; PodMonitors not scraped on this cluster)"
+    else
+      info "Skipping metrics check — no openshift-user-workload-monitoring namespace (user workload monitoring not enabled on this cluster)"
+    fi
+    return
+  fi
+
   local attempt response
   for attempt in 1 2 3 4 5 6 7 8; do
     response="$(curl -sk --max-time 20 "${thanos_url}/api/v1/query" \
@@ -865,6 +880,7 @@ check_metrics() {
   printf '%s\n' "${response}" >&2
   mark_failed
 }
+
 
 # --- main --------------------------------------------------------------------
 
