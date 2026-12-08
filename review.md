@@ -79,6 +79,26 @@ Collect review comments about the manual here; this branch (review/erwan) is jus
 
   **Issue 2 — consider splitting into 2 variants (needs design + content decision).** Variant A for OCP: full Red Hat stack on OpenShift, essentially as drawn today (RHOCP substrate + RHOAI/RHAII layer + RH-integrated compute/storage/networking/observability). Variant B for RHAI/RHAII + xKS: RHAII deployed onto customer-managed Kubernetes (EKS/GKE/AKS-style xKS), where the substrate is not OpenShift. Why: on xKS the ownership boundaries change — Red Hat provides the AI layer (RHAII, llm-d, gateway) while the customer's Kubernetes supplies the cluster, ingress, storage classes, GPU nodes and observability; the current diagram hard-wires RHOCP as the substrate, so an xKS reader cannot tell what Red Hat ships vs what their cluster must provide. Both variants would reuse the same inner AI-layer boxes and swap only the substrate/ownership boundary.
 
+### Content > Style — em dashes / AI voice (2026-12-07)
+- [ ] 2026-12-07 — Erwan — too many em dashes; need deterministic counting + rewrites
+
+  **Counts (grep of `content/` + `data/home.yaml`, 2026-12-07).** Em dash `—`: 30. En dash `–`: 0. Spaced double-hyphen ` -- `: 3, all inside command syntax (`oc exec … -- curl`, `-- sleep 600`) — legitimate kubectl separators, exempt. `data/home.yaml`: 0. Top 3 hotspots (em dashes per file):
+
+  1. `content/inference-field-manual/demos/simple-gpu-model-rhoai/index.md` — 9
+  2. `content/inference-field-manual/demos/small-cpu-model-rhoai/index.md` — 7
+  3. `content/inference-field-manual/preparation/inf-smoke-test/index.md` — 5
+
+  Remaining: llm-d/request-scheduling 3, vllm/parameters 2, observability/performance-benchmarking 2, predictive-inference/_index 1, plus 1 inside a code-fenced script output (`inf-smoke-test/index.md:104` `[FAIL] smoke test FAILED — see above…`) — code blocks are exempt, leave as-is. Note the flag list pattern: many of the rest are `flag` — description bullet pairs (e.g. `` `--model x` — which model to deploy ``), a CLI-doc convention; decide whether to keep those or convert to colons. The rest are prose asides, which is the AI-voice tell.
+
+  **Why it matters.** Heavy em-dash use is a hallmark of AI-generated prose; the `humanizer` skill (skill://humanizer, available in this workstation's omp skill set — not present in-repo under `.omp/skills/`, and `hugo.yaml`/`AGENTS.md` carry no tone guidance) explicitly lists "dashes everywhere" as a tell to strip when rewriting toward the author's voice. Density here is roughly 1 per 60 lines of content, concentrated in demo pages.
+
+  **Action (rewrite scope, not code fixes).**
+
+  1. Deterministic count: `grep -rc '—' content/ --include='*.md' | grep -v ':0$' | sort -t: -k2 -rn` (add `–` and ` -- ` passes only if prose ever uses them; today both are 0/exempt). For a code-aware version, a small `scripts/lint-em-dashes.sh` that strips fenced blocks and inline code before counting would avoid the one false positive above; a raw grep is fine to start.
+  2. Threshold: flag any `*.md` with >3 em dashes (today: the 3 hotspots above, plus a 4th file at exactly 3); treat 1–2 per page as acceptable.
+  3. Rewrite flagged sentences per the humanizer skill: split the aside into its own sentence or use a colon/parentheses; keep code blocks, commands, and `flag` — description bullets (if we keep that convention) intact.
+  4. Keep it low: add the lint step as a CI/pre-commit check so the count can't drift back up.
+
 ## Resolved
 
 _(move resolved findings here with a short resolution note)_
