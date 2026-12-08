@@ -46,6 +46,28 @@ Collect review comments about the manual here; this branch (review/erwan) is jus
   **Action.** 1) Update `hero.lead` to drop "3.X" — e.g. "…Red Hat AI Inference 3" or no version suffix (needs decision on exact subtitle wording). 2) Establish convention: plain prose assumes version 3; points that actually diverge by minor version go in `{{< variant version "…" >}}` blocks so the toggle surfaces them per 3.4 / 3.5 / 3.6.
 
 
+### Content > Scope framing / naming (2026-12-07)
+- [ ] 2026-12-07 — Erwan — first page should frame RH scope, then drop "on RHAI" repetition (needs editorial decision on wording of scope sentence)
+
+  **User intent.** Establish once, up front, that this manual is specific to Red Hat products (the RHOAI/RHAII stack); everywhere else just say "Inference" — repeating "Inference on RHAI" throughout is noisy/tiresome.
+
+  **Current first-page framing.** `content/inference-field-manual/_index.md` does state the scope on the landing page, but only as product naming, not as a convention:
+
+  - Front matter description (line 3): "Deploying models with RHAI 3.x, including validation, tuning and lifecycle."
+  - Intro (line 11): "CAI's Inference Field Manual is a guide to help with model deployment and inference using Red Hat OpenShift AI (RHOAI) and Red Hat AI Inference (RHAII)."
+  - Line 22: "…a starting point for deploying, tuning and troubleshooting models on RHOAI and RHAII."
+  - Line 33: "This guide is specific to **inference** with RHOAI and RHAII. For any other components of RHAI, please see the other [CAI Field Manuals]."
+
+  Baseline hero framing (`data/home.yaml`): title "CAI Field Manual for Inference with RHAI" (line 7), lead "Understand model deployments with Red Hat OpenShift AI and Red Hat AI Inference 3.X" (line 8) — see also the separate Landing finding for that hero.
+
+  **Repetition pattern (grep of content/).** "Inference on RHAI"/"inference on RHAI": 4 hits, all in `content/inference-field-manual/background-knowledge/` — `_index.md:3` (description) and `reading-materials/index.md:3,8,12` (description + 2 body sentences; the section uses it 3× in two paragraphs). Bare "RHAI" (word-bounded, excluding RHAII/RHAIE): 12 hits — 6 are prose/front matter (`_index.md:3,33` + the background-knowledge hits) and 6 are `registry.redhat.io/rhai/…` image URIs (must keep as-is). The heavy cluster is background-knowledge/, where "inference on RHAI" adds nothing the landing page didn't already establish.
+
+  **Action (needs editorial decision on exact wording of the scope sentence).**
+
+  1. Tighten the `_index.md` intro so the opening paragraph/abstract makes the RH scope explicit as a convention, e.g. "…using Red Hat OpenShift AI (RHOAI) and Red Hat AI Inference (RHAII); throughout this manual we simply say 'Inference'."
+  2. Add a naming-convention note on the first page: "In this manual, 'Inference' means inference on Red Hat AI products (RHOAI/RHAII) unless noted."
+  3. Sweep `content/` and replace redundant "Inference on RHAI" with "Inference" where scope is already clear — i.e. the 4 background-knowledge/ hits; keep product names (RHOAI/RHAII), the `_index.md` scope statement, and all registry URIs.
+
 ## Resolved
 
 _(move resolved findings here with a short resolution note)_
