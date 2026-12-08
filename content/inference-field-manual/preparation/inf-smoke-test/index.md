@@ -9,13 +9,15 @@ This section is focussed on confirming that your environment is in a known good 
 ## What it tests
 
 - Infrastructure health - Environment, Node health, Operator health
-- Stack configuration - Whether models will be deployed with RHOAI MaaS or RHOAI basic.
-- AI inference gateway - Confirm `Gateway/openshift-ai-inference` exists in `openshift-ingress` and is `Accepted`/`Programmed`. This is the default, non-MaaS entrypoint models attach to.
+- Stack configuration - Whether models will be deployed with RHOAI MaaS or RHOAI basic, plus discovery of the base inference gateway.
+- AI inference gateway - Confirm the base `Gateway` (e.g. `openshift-ai-inference` or `data-science-gateway` in `openshift-ingress`, depending on the stack) is `Accepted`/`Programmed`. This is the default, non-MaaS entrypoint models attach to.
 - Deploy a simulator model - Create a temporary CPU-Only model and wait until it's Ready.
 - Deploy a small GPU model - Create a small temporary GPU model and wait until it's Ready.
 - Inference request - Ensure inference requests work, both external and internal from the environment.
 - MaaS gateway request - If RHOAI MaaS is enabled, additionally provision a MaaS API key and send a request through the MaaS gateway, to prove that path independently of the direct gateway request above.
 - Checks metrics - Ensure metrics are being accurately collected about the model.
+
+The script auto-detects the base gateway name: it checks `openshift-ai-inference` then `data-science-gateway` in `openshift-ingress`, using whichever exists. Override with `INFERENCE_GATEWAY_NAME` / `INFERENCE_GATEWAY_NS` env vars if your stack uses a different gateway.
 
 > [!NOTE]
 > The script checks health, it doesn't install anything. Any issues will be flagged, but not fixed automatically.
@@ -63,15 +65,15 @@ Everything working:
 [ OK ] datasciencecluster.datasciencecluster.opendatahub.io/default-dsc Ready condition is True
 [INFO] Checking stack configuration...
 [ OK ] stack: RHOAI with Models-as-a-Service (MaaS) enabled
-[INFO] Checking the AI inference gateway (Gateway/openshift-ai-inference)...
-[ OK ] Gateway/openshift-ai-inference is Accepted and Programmed
+[INFO] Checking the AI inference gateway (Gateway/openshift-ai-inference in openshift-ingress)...
+[ OK ] Gateway/openshift-ai-inference in openshift-ingress is Accepted and Programmed
 [INFO] Deploying CPU-only simulator model (cpu-simulator)...
 [ OK ] LLMInferenceService/cpu-simulator is Ready
 [INFO] Deploying small GPU model (granite-tiny-gpu)...
 [ OK ] LLMInferenceService/granite-tiny-gpu is Ready
 [INFO] Checking inference requests (external and internal)...
 [ OK ] external inference request to http://<gateway-host>/inf-smoke-test/cpu-simulator returned HTTP 200
-[ OK ] internal inference request to http://openshift-ai-inference-openshift-default.openshift-ingress.svc.cluster.local/inf-smoke-test/cpu-simulator returned HTTP 200
+[ OK ] internal inference request to http://<base-gateway-service>.openshift-ingress.svc.cluster.local/inf-smoke-test/cpu-simulator returned HTTP 200
 [INFO] Checking inference request through the MaaS gateway...
 [ OK ] MaaS gateway inference request to https://<maas-gateway-host> for publishers/inf-smoke-test/models/facebook/opt-125m returned HTTP 200
 [INFO] Checking that model metrics are being collected...
@@ -89,13 +91,13 @@ Everything working:
 Something broken — here the GPU model didn't come up in time, but the script keeps going and still reports everything else:
 
 ```
-[INFO] Checking the AI inference gateway (Gateway/openshift-ai-inference)...
-[ OK ] Gateway/openshift-ai-inference is Accepted and Programmed
+[INFO] Checking the AI inference gateway (Gateway/openshift-ai-inference in openshift-ingress)...
+[ OK ] Gateway/openshift-ai-inference in openshift-ingress is Accepted and Programmed
 [INFO] Deploying small GPU model (granite-tiny-gpu)...
 [FAIL] LLMInferenceService/granite-tiny-gpu did not become Ready within 900s
 [INFO] Checking inference requests (external and internal)...
 [ OK ] external inference request to http://<gateway-host>/inf-smoke-test/cpu-simulator returned HTTP 200
-[ OK ] internal inference request to http://openshift-ai-inference-openshift-default.openshift-ingress.svc.cluster.local/inf-smoke-test/cpu-simulator returned HTTP 200
+[ OK ] internal inference request to http://<base-gateway-service>.openshift-ingress.svc.cluster.local/inf-smoke-test/cpu-simulator returned HTTP 200
 [INFO] Checking inference request through the MaaS gateway...
 [ OK ] MaaS gateway inference request to https://<maas-gateway-host> for publishers/inf-smoke-test/models/facebook/opt-125m returned HTTP 200
 [INFO] Checking that model metrics are being collected...
