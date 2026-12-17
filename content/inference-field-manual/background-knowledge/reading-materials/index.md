@@ -1,15 +1,15 @@
 ---
 title: Reading materials
-description: Background reading for Inference on RHAI.
+description: Background reading for Inference.
 weight: 10
 icon: fa-solid fa-book
 ---
 
-This page acts as a repository for any good reading materials around the subject of inference on RHAI.
+This page acts as a repository for any good reading materials around the subject of inference.
 
 ## Foundational
 
-This is the starting point for anybody who needs to brush up on the core fundamentals of inference on RHAI.
+This is the starting point for anybody who needs to brush up on the core fundamentals of inference.
 
 ### vLLM
 

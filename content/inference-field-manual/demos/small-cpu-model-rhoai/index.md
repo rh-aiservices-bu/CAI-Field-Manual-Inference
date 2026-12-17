@@ -4,14 +4,14 @@ description: Demo of a small model served on CPU.
 weight: 10
 icon: fa-solid fa-microchip
 ---
-A CPU-only deployment needs no GPU node, so it's the quickest way to prove the deploy → route → inference path end to end. This walks through serving [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) — small enough to run comfortably on CPU — with vLLM.
+A CPU-only deployment needs no GPU node, so it's the quickest way to prove the deploy → route → inference path end to end. This walks through serving [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), which is small enough to run comfortably on CPU, with vLLM.
 
 For a demonstration on serving models with CPU to address a specific business case, check out the ["Serve a Lightweight HR assistant" Quickstart](https://docs.redhat.com/en/learn/ai-quickstarts/rh-llm-cpu-serving)! 
 
 ## Pre-reqs
 
 - `oc` logged in to the target cluster.
-- The [inference smoke test](../../preparation/inf-smoke-test/) has passed — this confirms RHOAI, the `DataScienceCluster`, and other technical components are all in a known-good state.
+- The [inference smoke test](../../preparation/inf-smoke-test/) has passed, confirming RHOAI, the `DataScienceCluster`, and other technical components are all in a known-good state.
 
 ## Automated Deployment
 
@@ -21,11 +21,11 @@ The [`deploy-small-cpu-model.sh`](https://github.com/rh-aiservices-bu/CAI-Field-
 ./scripts/deploy-small-cpu-model.sh [--replicas N] [--enable-llmd] [--enable-maas]
 ```
 
-- `--replicas N` — number of replicas (default: `1`).
-- `--enable-llmd` — add `router.scheduler: {}` so the model is scheduled via llm-d.
-- `--enable-maas` — route through `maas-default-gateway` instead of the plain route (needs RHOAI MaaS enabled).
+- `--replicas N`: number of replicas (default: `1`).
+- `--enable-llmd`: add `router.scheduler: {}` so the model is scheduled via llm-d.
+- `--enable-maas`: route through `maas-default-gateway` instead of the plain route (needs RHOAI MaaS enabled).
 
-With no flags, the deployed manifest is identical to the one in "Manual Deploy" below, except the `vllm-cpu-rhel9` image tag — the script reads the installed RHOAI version (`rhods-operator` CSV) and uses its major.minor as the tag, rather than a hardcoded version.
+With no flags, the deployed manifest is identical to the one in "Manual Deploy" below, except for the `vllm-cpu-rhel9` image tag: the script reads the installed RHOAI version (`rhods-operator` CSV) and uses its major.minor as the tag, rather than a hardcoded version.
 
 ## Manual Deployment
 
@@ -75,7 +75,7 @@ EOF
 ```
 
 > [!NOTE]
-> Check the RHOAI version your cluster has installed (`oc get csv -n redhat-ods-operator`) and match the image tag — `3.5` is a reference point, not necessarily the latest.
+> Check the RHOAI version your cluster has installed (`oc get csv -n redhat-ods-operator`) and match the image tag. `3.5` is a reference point, not necessarily the latest.
 
 ## Verify
 

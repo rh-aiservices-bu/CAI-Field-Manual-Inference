@@ -4,12 +4,12 @@ description: Demo serving a simple model served on GPU, on RHOAI.
 weight: 20
 icon: fa-solid fa-microchip
 ---
-Two sizes are covered here: a tiny model that fits on most GPUs, and a larger one for readers with bigger cards to spare. Pick whichever matches your hardware — both follow the same deploy/verify shape.
+Two sizes are covered here: a tiny model that fits on most GPUs, and a larger one for readers with bigger cards to spare. Pick whichever matches your hardware; both follow the same deploy/verify shape.
 
 ## Pre-reqs
 
 - `oc` logged in to the target cluster.
-- The [inference smoke test](../../preparation/inf-smoke-test/) has passed — this confirms RHOAI, the `DataScienceCluster`, and other technical components are all in a known-good state.
+- The [inference smoke test](../../preparation/inf-smoke-test/) has passed, confirming RHOAI, the `DataScienceCluster`, and other technical components are all in a known-good state.
 
 ## Automated Deployment
 
@@ -19,10 +19,10 @@ The [`deploy-simple-gpu-model.sh`](https://github.com/rh-aiservices-bu/CAI-Field
 ./scripts/deploy-simple-gpu-model.sh [--model granite|phi-4] [--replicas N] [--enable-llmd] [--enable-maas]
 ```
 
-- `--model granite|phi-4` — which model to deploy (default: `granite`, i.e. Option A below).
-- `--replicas N` — number of replicas (default: `1`).
-- `--enable-llmd` — add `router.scheduler: {}` so the model is scheduled via llm-d.
-- `--enable-maas` — route through `maas-default-gateway` instead of the plain route (needs RHOAI MaaS enabled).
+- `--model granite|phi-4`: which model to deploy (default: `granite`, i.e. Option A below).
+- `--replicas N`: number of replicas (default: `1`).
+- `--enable-llmd`: add `router.scheduler: {}` so the model is scheduled via llm-d.
+- `--enable-maas`: route through `maas-default-gateway` instead of the plain route (needs RHOAI MaaS enabled).
 
 With no flags, the deployed manifest is identical to the Option A (Granite) manifest in "Manual Deployment" below.
 
@@ -35,9 +35,9 @@ oc new-project inf-demo-gpu
 ```
 
 > [!NOTE]
-> Both models are pulling at runtime rather than storing the weights — the first start will take longer while the ~14GB of weights download. See [Choosing storage](../../preparation/choosing-storage/) for faster alternatives (i.e. PVC) once you've settled on a model.
+> Both models are pulling at runtime rather than storing the weights, so the first start will take longer while the ~14GB of weights download. See [Choosing storage](../../preparation/choosing-storage/) for faster alternatives (i.e. PVC) once you've settled on a model.
 
-### Option A: fits most GPUs — Granite 4.0-h-tiny
+### Option A: Granite 4.0-h-tiny (fits most GPUs)
 
 The same ~1B-param modelcar the [inference smoke test](../../preparation/inf-smoke-test/) uses to confirm GPU inference works. This will fit in pretty much all modern GPU VRAM sizes.
 
@@ -83,7 +83,7 @@ spec:
 EOF
 ```
 
-### Option B: bigger GPUs — Phi-4 (14B, FP8)
+### Option B: Phi-4, 14B FP8 (bigger GPUs)
 
 For a GPU with at least 24GB vRAM (e.g. L40S, A10, A100), [Phi-4](https://huggingface.co/RedHatAI/phi-4-FP8-dynamic) quantized to FP8 gives a noticeably more capable model while still fitting on a single card.
 

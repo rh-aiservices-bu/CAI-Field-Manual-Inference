@@ -5,7 +5,7 @@ hero:
   eyebrow: CAI field manual
   title_lines:
     - words: [{ text: "CAI Field Manual: Inference", style: primary }]
-  lead: Understand model deployments with Red Hat OpenShift AI and Red Hat AI Inference
+  lead: Understand model deployments with Red Hat OpenShift AI and Red Hat AI Inference.
   actions:
     - { label: Start reading , url: inference-field-manual/, icon: fa-solid fa-book-open, style: primary }
 

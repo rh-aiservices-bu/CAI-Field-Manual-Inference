@@ -1,10 +1,24 @@
 ---
 title: Inference smoke test
-description: A known-good starting point, early — confirm the environment works before building on it.
+description: A known-good starting point, early. Confirm the environment works before building on it.
 weight: 10
 icon: fa-solid fa-vial
 ---
-This section is focussed on confirming that your environment is in a known good state before we address anything else. In aid of this, the [smoke test script](https://github.com/rh-aiservices-bu/CAI-Field-Manual-Inference/blob/main/scripts/inf-smoke-test.sh) is included in this repo.
+This section is focussed on confirming that your current environment is in a known good state before we address anything else. In aid of this, the [smoke test script](https://github.com/rh-aiservices-bu/CAI-Field-Manual-Inference/blob/main/scripts/inf-smoke-test.sh) is included in this repo.
+
+The smoke test is **not** provisioning an environment, to a known good state. See the [Pre Reqs](#pre-reqs) below for what's expected to exist before running the script.
+
+> [!NOTE]
+> For directions on installing Red Hat OpenShift AI, please refer to the [Red Hat Documentation](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/latest/install-rhoai_3_install_and_deploy_openshift_ai_in_connected_environments).
+
+## Pre Reqs
+
+- `oc` logged in to the target cluster with `cluster-admin` permissions (`oc whoami` succeeds).
+- RHOAI already installed, with a `DataScienceCluster` present.
+- At least one node labelled `nvidia.com/gpu.present=true`, for the GPU model check.
+- Outbound image pulls allowed for `ghcr.io/llm-d/llm-d-inference-sim`, `registry.redhat.io/rhai/modelcar-granite-4-0-h-tiny-fp8-dynamic`, and `registry.redhat.io/rhaii/vllm-cuda-rhel9`.
+- `curl` available locally.
+- If RHOAI MaaS is enabled: permission to create a `MaaSModelRef`, `MaaSAuthPolicy`, and `MaaSSubscription`, and to provision a MaaS API key. The `MaaSAuthPolicy`/`MaaSSubscription` live in the cluster's shared MaaS tenant namespace (not `inf-smoke-test`); the script names them uniquely and deletes them on exit, but it is touching shared state, not just its own namespace.
 
 ## What it tests
 
@@ -19,16 +33,6 @@ This section is focussed on confirming that your environment is in a known good 
 
 > [!NOTE]
 > The script checks health, it doesn't install anything. Any issues will be flagged, but not fixed automatically.
-
-## Pre Reqs
-
-- `oc` logged in to the target cluster (`oc whoami` succeeds).
-- Permission to create/delete a namespace — the script owns the `inf-smoke-test` namespace and deletes it on exit.
-- RHOAI/RHAII already installed, with a `DataScienceCluster` present.
-- At least one node labelled `nvidia.com/gpu.present=true`, for the GPU model check.
-- Outbound image pulls allowed for `ghcr.io/llm-d/llm-d-inference-sim`, `registry.redhat.io/rhai/modelcar-granite-4-0-h-tiny-fp8-dynamic`, and `registry.redhat.io/rhaii/vllm-cuda-rhel9`.
-- `curl` available locally.
-- If RHOAI MaaS is enabled: permission to create a `MaaSModelRef`, `MaaSAuthPolicy`, and `MaaSSubscription`, and to provision a MaaS API key. The `MaaSAuthPolicy`/`MaaSSubscription` live in the cluster's shared MaaS tenant namespace (not `inf-smoke-test`) — the script names them uniquely and deletes them on exit, but it is touching shared state, not just its own namespace.
 
 ## Run inf-smoke-test.sh
 
@@ -86,7 +90,7 @@ Everything working:
 > [!NOTE]
 > The MaaS gateway step only runs when stack configuration detects MaaS is enabled; on RHOAI basic it's skipped entirely.
 
-Something broken — here the GPU model didn't come up in time, but the script keeps going and still reports everything else:
+Something broken: here the GPU model didn't come up in time, but the script keeps going and still reports everything else:
 
 ```
 [INFO] Checking the AI inference gateway (Gateway/openshift-ai-inference)...

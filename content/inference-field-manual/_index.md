@@ -19,7 +19,7 @@ CAI's Inference Field Manual is a guide to help with model deployment and infere
 
 ## What does this guide set out to do?
 
-The guide sets out to provide the reader with a starting point for deploying, tuning and troubleshooting models on RHOAI and RHAII. 
+The guide sets out to provide the reader with a starting point for deploying, tuning and troubleshooting models using Red Hat OpenShift AI (RHOAI) and Red Hat AI Inference (RHAII). Throughout this manual, 'Inference' means inference on these Red Hat AI products unless stated otherwise.
 
 It will help with answering the following questions:
 
@@ -30,4 +30,4 @@ It will help with answering the following questions:
 
 ## What doesn't this guide do?
 
-This guide is specific to **inference** with RHOAI and RHAII. For any other components of RHAI, please see the other [CAI Field Manuals](https://red.ht/caifm).
+This guide is specific to **inference**. For any other components of RHAI, please see the other [CAI Field Manuals](https://red.ht/caifm).
