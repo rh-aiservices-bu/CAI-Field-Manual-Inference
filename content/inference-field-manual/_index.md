@@ -1,8 +1,8 @@
 ---
-title: Inference Field Manual
-description: Deploying models with RHAI 3.x, including validation, tuning and lifecycle.
+title: Inference
+description: Deploying models with RHAI, including validation, tuning and lifecycle.
 weight: 10
-icon: fa-solid fa-server
+icon: fa-solid fa-book-open
 sidebar_root_for: self
 cascade:
   type: docs

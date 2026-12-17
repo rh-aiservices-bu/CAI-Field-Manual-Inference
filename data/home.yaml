@@ -4,10 +4,10 @@ hero:
   align: center
   eyebrow: CAI field manual
   title_lines:
-    - words: [{ text: "CAI Field Manual for Inference with RHAI", style: primary }]
-  lead: Understand model deployments with Red Hat OpenShift AI and Red Hat AI Inference 3.X
+    - words: [{ text: "CAI Field Manual: Inference", style: primary }]
+  lead: Understand model deployments with Red Hat OpenShift AI and Red Hat AI Inference
   actions:
-    - { label: Start the playbook, url: inference-field-manual/, icon: fa-solid fa-server, style: primary }
+    - { label: Start reading , url: inference-field-manual/, icon: fa-solid fa-book-open, style: primary }
 
 cards:
   eyebrow: Playbook
