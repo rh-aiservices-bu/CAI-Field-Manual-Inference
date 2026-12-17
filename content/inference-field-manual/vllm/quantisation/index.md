@@ -37,9 +37,9 @@ Quantising a model is a time consuming process and needs to be done prior to mod
 - [RedHatAI Huggingface Org](https://huggingface.co/RedHatAI) - to pull models directly or load into a pvc.
 - [RHOAI model catalog](../../preparation/model-catalog/index.md) - models in modelcar images.
 
-From a vLLM perspective, a quanitised model is just a different model from the base one - therefore once you've found a quantised model that [works for your hardware](#hardware-support), you simply change your deployment object to the "new" model.
+From a vLLM perspective, a quantised model is just a different model from the base one - therefore once you've found a quantised model that [works for your hardware](#hardware-support), you simply change your deployment object to the "new" model.
 
-For instance, here's the difference going from [RedHatAI/gemma-4-34b-it](https://huggingface.co/RedHatAI/gemma-4-31B-it) to the FP8-quantised [RedHatAI/gemma-4-31B-it-FP8-dynamic](RedHatAI/gemma-4-31B-it-FP8-dynamic).
+For instance, here's the difference going from [RedHatAI/gemma-4-31B-it](https://huggingface.co/RedHatAI/gemma-4-31B-it) to the FP8-quantised [RedHatAI/gemma-4-31B-it-FP8-dynamic](https://huggingface.co/RedHatAI/gemma-4-31B-it-FP8-dynamic).
 
 <details>
 <summary> Original Model Manifest </summary>
@@ -47,8 +47,8 @@ For instance, here's the difference going from [RedHatAI/gemma-4-34b-it](https:/
 ```yaml
 spec:
   model:
-    name: gemma-4-34b-it
-    uri: 'hf://RedHatAI/gemma-4-34b-it'
+    name: gemma-4-31b-it
+    uri: 'hf://RedHatAI/gemma-4-31B-it'
 ```
 </details>
 
@@ -58,8 +58,8 @@ spec:
 ```yaml
 spec:
   model:
-    name: gemma-4-34b-it-fp8
-    uri: 'hf://RedHatAI/gemma-4-34b-it-FP8-dynamic'
+    name: gemma-4-31b-it-fp8
+    uri: 'hf://RedHatAI/gemma-4-31B-it-FP8-dynamic'
 ```
 </details>
 
@@ -71,16 +71,16 @@ Hardware support varies by format and GPU generation. Certain formats are specif
 
 | Format | Approx reduction vs BF16 | Vendor lock-in | Characteristic |
 |---|---|---|---|
-| FP8 | 50% | None | Native acceleration newer GPUs (i.e NVIDIA Ada, AMD CDNA 3). Near lossless accuracy vs BF16. |
-| INT8 (W8A8) | 50% | None | Broader hardware support than FP8 (i.e. NVIDIA Ampere, CPUs). Slightly worse quality degredation vs FP8. |
-| INT4 | 75% | None | Support for older architectures. The standard for fitting LLMs on consumer grade GPUs, at the cost of higher quality degredation vs FP8. |
-| MXFP4 | 75% | None | Open standard. Supported on NVIDIA Blackwell and AMD MI355x. Noticably better than INT4 for accuracy. |
+| FP8 | 50% | None | Native acceleration on newer GPUs (i.e NVIDIA Ada, AMD CDNA 3). Near lossless accuracy vs BF16. |
+| INT8 (W8A8) | 50% | None | Broader hardware support than FP8 (i.e. NVIDIA Ampere, CPUs). Slightly worse quality degradation vs FP8. |
+| INT4 | 75% | None | Support for older architectures. The standard for fitting LLMs on consumer grade GPUs, at the cost of higher quality degradation vs FP8. |
+| MXFP4 | 75% | None | Open standard. Supported on NVIDIA Blackwell and AMD MI355x. Noticeably better than INT4 for accuracy. |
 | NVFP4 | 75% | NVIDIA | NVIDIA Native FP4 tensor cores required (blackwell and newer). Higher accuracy than MXFP4. |
 
-## Model quality degredation
+## Model quality degradation
 
-Model quality degredation is a reduction in accuracy, consistency, or reliablility of responses from an LLM. 
+Model quality degradation is a reduction in accuracy, consistency, or reliability of responses from an LLM. 
 
-This degredation is usually determined via [model evaluations](../../observability/model-quality-evaluations/index.md), where there's specific evaluations for specific tasks (i.e. reasoning, maths, coding, etc.)
+This degradation is usually determined via [model evaluations](../../observability/model-quality-evaluations/index.md), where there's specific evaluations for specific tasks (i.e. reasoning, maths, coding, etc.)
 
 **Certain quantisation methods affect the model differently**, so, when picking the quantisation format, consider the evaluation results (which are often in a model's "model card" on huggingface).

@@ -85,7 +85,7 @@ EOF
 
 ### Option B: Phi-4, 14B FP8 (bigger GPUs)
 
-For a GPU with at least 24GB vRAM (e.g. L40S, A10, A100), [Phi-4](https://huggingface.co/RedHatAI/phi-4-FP8-dynamic) quantized to FP8 gives a noticeably more capable model while still fitting on a single card.
+For a GPU with at least 24GB vRAM (e.g. L40S, A10, A100), [Phi-4](https://huggingface.co/RedHatAI/phi-4-FP8-dynamic) quantised to FP8 gives a noticeably more capable model while still fitting on a single card.
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -171,7 +171,7 @@ If you want to make the model accessible via MaaS, you can change the CRs above 
     route: {}"
 ```
 
-To inference with the model in this state, you will need to create a MaaS Subscription and API key to authenticate with the model. The endpoint will also change to be the generic MaaS one. More details can be found either in the [docs](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#use-models-as-a-service_maas-deploy) or the [MaaS Field Manual](https://rh-aiservices-bu.github.io/CAI-Field-Manual-MaaS/).
+To run inference with the model, you will need to create a MaaS Subscription and API key to authenticate with the model. The endpoint will also change to be the generic MaaS one. More details can be found either in the [docs](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html-single/govern_llm_access_with_models-as-a-service/index#use-models-as-a-service_maas-deploy) or the [MaaS Field Manual](https://rh-aiservices-bu.github.io/CAI-Field-Manual-MaaS/).
 
 ## Running GuideLLM against the model
 

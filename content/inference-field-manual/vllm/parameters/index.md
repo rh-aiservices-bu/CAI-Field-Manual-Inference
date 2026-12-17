@@ -81,7 +81,7 @@ The [vLLM user guide](https://docs.vllm.ai/en/latest/usage/) contains more in-de
 
 ### Model characteristics
 
-- `--max-model-len` - Limits the maximum context length of a model. Use this if you want reduce the memory requirement for serving a specific model.
+- `--max-model-len` - Limits the maximum context length of a model. Use this if you want to reduce the memory requirement for serving a specific model.
 - `--kv-cache-dtype` - This quantises the kv-cache weight data, to reduce the memory requirement for it when serving a model, at the slight potential cost of model quality (i.e. answer accuracy, reliability, consistency)
 
 ### Parallelism
@@ -98,8 +98,8 @@ The [vLLM user guide](https://docs.vllm.ai/en/latest/usage/) contains more in-de
 
 ### [Tool Config](https://docs.vllm.ai/en/latest/features/tool_calling/)
 
-- `--enable-auto-tool-choice` - This tells vLLM that the model can generate it's own tool calls when it deems appropriate.
-- `--tool-call-parser` - Selects the in-built parser to use when calling tools. These get added to vLLM with releases. The list of latest parsers are can be found [in the docs](https://docs.vllm.ai/en/latest/features/tool_calling/#automatic-function-calling).
+- `--enable-auto-tool-choice` - This tells vLLM that the model can generate its own tool calls when it deems appropriate.
+- `--tool-call-parser` - Selects the in-built parser to use when calling tools. These get added to vLLM with releases. The list of latest parsers can be found [in the docs](https://docs.vllm.ai/en/latest/features/tool_calling/#automatic-function-calling).
 
 > [!NOTE]
 > `--enable-auto-tool-choice` is required when setting `--tool-call-parser`

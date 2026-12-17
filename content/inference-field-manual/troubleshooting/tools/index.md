@@ -21,7 +21,7 @@ oc run curl-test --image=registry.access.redhat.com/ubi9/ubi-minimal:latest \
                  --restart=Never \
                  -- sleep 600
 
-oc wait --for=condition=Ready pod/curl-test -n inf-testing --timeout=60s
+oc wait --for=condition=Ready pod/curl-test -n inf-demo-gpu --timeout=60s
 
 # Run the request from inside it
 oc exec -n inf-demo-gpu curl-test -- curl -sk \

@@ -5,15 +5,15 @@ weight: 20
 icon: fa-solid fa-list
 ---
 
-The model catalog is a feature of Red Hat OpenShift AI that makes for easy model deployment. Each OOTB entry has their own modelcar image built and available in **registry.redhat.io**.
+The model catalog is a feature of Red Hat OpenShift AI that makes for easy model deployment. Each OOTB entry has its own modelcar image built and available in **registry.redhat.io**.
 
 ## In the catalog
 
 The catalog is separated into 3 groups.
 
-- **Red Hat AI Validated Models:** These are third-party models with performance and compatbility verified by Red Hat. These models will come with "Performance Insights", that indicate reasonable performance metrics from various hardware configurations and scenarios. 
+- **Red Hat AI Validated Models:** These are third-party models with performance and compatibility verified by Red Hat. These models will come with "Performance Insights", that indicate reasonable performance metrics from various hardware configurations and scenarios. 
 
-- **Red Hat AI Models:** These are models with full support and indemnfication. Currently, these only consitute the IBM Granite models. 
+- **Red Hat AI Models:** These are models with full support and indemnification. Currently, these only constitute the IBM Granite models. 
 
 - **Other Models:** A broader collection of third-party, community and admin-configured / self configured models. These are not guaranteed to be viable with RHOAI. Your custom added models will also appear in this category.
 
@@ -25,7 +25,7 @@ The catalog is separated into 3 groups.
 
 This can be done [via the UI](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/latest/html/manage_and_govern_model_catalog_sources/add-model-catalog-source_manage-govern-model-catalog-sources) or via code, but this guide will just explain the code process.
 
-The default namespace for the model catalog is `rhoai-model-registries`, and you can add catalog sources by adding an entry into the `model-catalog-sources` ConfigMap. Currently there's 2 source formats;
+The default namespace for the model catalog is `rhoai-model-registries`, and you can add catalog sources by adding an entry into the `model-catalog-sources` ConfigMap. Currently there are 2 source formats;
 
 ### HuggingFace Source
 
@@ -64,7 +64,7 @@ When using this source, the model card gets imported from Huggingface.
 
 ### YAML Source
 
-Alternatvely you can add a model catalog source via YAML. This will add the YAML file verbatim to the ConfigMap object as a separate key, and then reference it in the `sources.yaml` key.
+Alternatively you can add a model catalog source via YAML. This will add the YAML file verbatim to the ConfigMap object as a separate key, and then reference it in the `sources.yaml` key.
 
 In this instance, we have defined a yaml file that references the Mistral-7B-Instruct-v0.3 model, from HuggingFace, only.
 
@@ -100,6 +100,6 @@ data:
 
 ```
 
-Unlike when using a Huggingface, you can define your own description, logo, library, etc, for each model. Below demonstrates what the above entry looks like in the UI.
+Unlike when using a Huggingface source, you can define your own description, logo, library, etc, for each model. Below demonstrates what the above entry looks like in the UI.
 
 ![image](./img/yaml_source.png)

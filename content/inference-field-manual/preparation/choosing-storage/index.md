@@ -5,7 +5,7 @@ weight: 40
 icon: fa-solid fa-database
 ---
 
-There are a few different ways you can pull and store your models weights. The major thing this will change is the load time of the model, when you first start it with vLLM.
+There are a few different ways you can pull and store your model weights. The major thing this will change is the load time of the model, when you first start it with vLLM.
 
 This section will go through those various ways, explaining what they are, what they look like in the YAML, and how long they take to load a reference model (in this case [Red Hat's quantized version of Gemma-4-12b](https://huggingface.co/RedHatAI/gemma-4-12B-it-FP8-Dynamic)). The total start time is from pod scheduled --> "Application Startup Complete" in the pod logs.
 
@@ -15,7 +15,7 @@ Pulling the model image at deployment time is the easiest method and requires ze
 
 ### Modelcar Images
 
-Modelcar images package a model's weights inside an OCI container image for easy deployment. KServe runs the modelcar as an init container in the pod and symlinks the model files into a shared volume, so the model server can read them directly. Red Hat provide Modelcar images for many different models, from the Red Hat image registry. These can be accessed through the OOTB models that are available in the Model Catalog. 
+Modelcar images package a model's weights inside an OCI container image for easy deployment. KServe runs the modelcar as an init container in the pod and symlinks the model files into a shared volume, so the model server can read them directly. Red Hat provides Modelcar images for many different models, from the Red Hat image registry. These can be accessed through the OOTB models that are available in the Model Catalog. 
 
 The resulting `LLMInferenceService` YAML will look like this;
 
@@ -32,7 +32,7 @@ Modelcar images also benefit from the clusters' internal image registry caching 
 
 ### Direct from Huggingface
 
-If needed, you can specify a Huggingface URL in your model deployment. This causes a "storage initializer" init container to start in your pod, whose job it is to download the model from Huggingface directly, and then share it with the model server. This method offers more flexibility that using Modelcar images, as you don't require a prebuilt image and so you aren't bounded by the images Red Hat provides.
+If needed, you can specify a Huggingface URL in your model deployment. This causes a "storage initializer" init container to start in your pod, whose job it is to download the model from Huggingface directly, and then share it with the model server. This method offers more flexibility than using Modelcar images, as you don't require a prebuilt image and so you aren't bounded by the images Red Hat provides.
 
 The downside of this is that every redeployment requires the image to be pulled again, as the image exists ephemerally in the pod and isn't cached, like in a modelcar image.
 
@@ -46,9 +46,9 @@ spec:
 
 ## PVC
 
-Storing your model weights in a PersistentVolumeClaim (PVC) circumvents the need to pull the weights at runtime entirely. This can be done preemptively to deploying the model, and the PVCs will remain until they are purposely deleted. This is arguably the best option when you are aware of the models you intend to serve, and expect to serve them over a medium or long term.
+Storing your model weights in a PersistentVolumeClaim (PVC) circumvents the need to pull the weights at runtime entirely. This can be done prior to deploying the model, and the PVCs will remain until they are purposely deleted. This is arguably the best option when you are aware of the models you intend to serve, and expect to serve them over a medium or long term.
 
-Storing the weights in a PVC allows you to mount it directly to model server container at the correct path, removing the time taken to fetch any models weights. The downside of this method is that it isn't as flexible - You need to pre-load the weights into a PVC, so you need to know which model you want to serve and in which namespace.
+Storing the weights in a PVC allows you to mount it directly to the model server container at the correct path, removing the time taken to fetch any model weights. The downside of this method is that it isn't as flexible - you need to pre-load the weights into a PVC, so you need to know which model you want to serve and in which namespace.
 
 A [helper script](https://github.com/rh-aiservices-bu/CAI-Field-Manual-Inference/blob/main/content/inference-field-manual/preparation/choosing-storage/load-model-to-pvc.sh) has been provided that will spin up a pod in your desired namespace, and load the model weights for you.
 

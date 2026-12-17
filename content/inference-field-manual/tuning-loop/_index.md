@@ -4,7 +4,7 @@ description: Iterating on configuration to improve metrics.
 weight: 90
 icon: fa-solid fa-arrows-rotate
 ---
-The Tuning Loop describes the strategy to take when performance tuning your vLLM model deployments. This page won't go over specific techniques and instead describe a generic methodology to find an optimal deployment.
+The Tuning Loop describes the strategy to take when performance tuning your vLLM model deployments. This page won't go over specific techniques and will instead describe a generic methodology to find an optimal deployment.
 
 > [!WARNING]
 > Model tuning is an iterative process and so dependent on your environment. There is (tragically) no "perfect model deployment".
@@ -15,8 +15,8 @@ The Tuning Loop describes the strategy to take when performance tuning your vLLM
 
 Okay, I lied, some preparation is needed, it's not _just_ 3 stages.
 
-- You should have some idea of your model usecase and request characteristics. If you're just planning to deploy a model for a chatbot, you know you're tuning for context lengths closer to 200-10k tokens, instead of agentic workloads that can be up to 1M tokens.
-- Be aware of what would be reasonable Service Level Objectives (SLOs) for your usecase. 
+- You should have some idea of your model use case and request characteristics. If you're just planning to deploy a model for a chatbot, you know you're tuning for context lengths closer to 200-10k tokens, instead of agentic workloads that can be up to 1M tokens.
+- Be aware of what would be reasonable Service Level Objectives (SLOs) for your use case. 
 - Have an idea of a "reasonable" starting point. [ConfigIQ](../preparation/gpu-sizing/index.md#configiq) can help you with this. This helps set expectations on the hardware available.
 
 ## Measure

@@ -11,7 +11,7 @@ Metrics are the insight into what your model is doing, and how it is performing.
 
 ### Latency
 
-These constitue the metrics that measure aspects of time surrounding requests made to the model.
+These constitute the metrics that measure aspects of time surrounding requests made to the model.
 
 <details>
 <summary> Latency metrics summary table </summary>
@@ -19,8 +19,8 @@ These constitue the metrics that measure aspects of time surrounding requests ma
 | Metric | Description | Use Case |
 | --- | --- | --- |
 | Time to first token (TTFT) | Constitutes the time to generate a single token and return it to the user. | Measures the "pause" between submitting a request and retrieving an output |
-| Inter-token latency (ITL) | The latency between token generation (excluding the first token) | Measures quickly and smoothly are tokens streamed back. |
-| Time per output token (TPOT) | The latency between token generation (including the first token) | A measure of the models total token generation efficiency. |
+| Inter-token latency (ITL) | The latency between token generation (excluding the first token) | Measures how quickly and smoothly tokens are streamed back. |
+| Time per output token (TPOT) | The latency between token generation (including the first token) | A measure of the model's total token generation efficiency. |
 | Request / end-to-end latency | The overall time of a single request. | Measures the responsiveness of the system. |
 
 </details>
@@ -79,9 +79,9 @@ OpenShift has 2 paths to deploying a monitoring stack for your RHOAI-deployed mo
 ### User Workload Monitoring (UWM)
 
 > [!WARNING]
-> UWM itself needs to be [enabled](https://docs.redhat.com/en/documentation/openshift_container_platform/latest/html/monitoring/configuring-user-workload-monitoring) explictly, before any metrics are scraped.
+> UWM itself needs to be [enabled](https://docs.redhat.com/en/documentation/openshift_container_platform/latest/html/monitoring/configuring-user-workload-monitoring) explicitly, before any metrics are scraped.
 
-This is the "original" way of monitoring clusters, and ties in to the whole OpenShift monitoring stack. Enabling UWM and `PodMonitor` and `ServiceMonitor` objects, pod metrics are scraped and aggregated. 
+This is the "original" way of monitoring clusters, and ties in to the whole OpenShift monitoring stack. Once UWM is enabled, `PodMonitor` and `ServiceMonitor` objects cause pod metrics to be scraped and aggregated. 
 
 Child objects of `LLMInferenceService` objects automatically create `PodMonitor` and `ServiceMonitor` objects, so, assuming UWM has been enabled, the metrics of your deployed models will be scraped automatically.
 
@@ -142,7 +142,7 @@ spec:
 > [!NOTE]
 > The above object was taken from [the docs](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/latest/html/managing_openshift_ai/managing-observability_managing-rhoai#enabling-the-observability-stack_managing-rhoai). See them for a better idea of what each option does.
 
-Installing the COO and enabling this setting has the COO deploy it's own Prometheus, Alertmanager, and OpenTelemetry Collector stack, independent of the rest of OpenShift's monitoring stack. This is ideal for situations where OCP clusters may have more than GPU workloads, and you don't want to blanket-enable UWM.
+Installing the COO and enabling this setting has the COO deploy its own Prometheus, Alertmanager, and OpenTelemetry Collector stack, independent of the rest of OpenShift's monitoring stack. This is ideal for situations where OCP clusters may have more than GPU workloads, and you don't want to blanket-enable UWM.
 
 Once enabled, on the RHOAI console, you'll be able to navigate to some out-of-the-box `PersesDashboards` in **Observe & monitor** > **Dashboard**.
 

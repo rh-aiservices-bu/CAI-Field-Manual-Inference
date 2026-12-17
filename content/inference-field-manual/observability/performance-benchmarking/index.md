@@ -11,7 +11,7 @@ It's incredibly important when it comes to [tuning your model](../../tuning-loop
 
 ## GuideLLM
 
-[GuideLLM](https://vllm-project.github.io/guidellm/main/) is an evaluation and benchmarking tool used to simulate real-world workloads on Open-AI compatible and vLLM native servers. This is entirely client-side driven and so it's applicability isn't affected by the model's deployment environment.
+[GuideLLM](https://vllm-project.github.io/guidellm/main/) is an evaluation and benchmarking tool used to simulate real-world workloads on Open-AI compatible and vLLM native servers. This is entirely client-side driven and so its applicability isn't affected by the model's deployment environment.
 
 GuideLLM is used in Red Hat to produce the performance benchmarks for the [Red Hat Validated Models](https://www.redhat.com/en/products/ai/validated-models) that are available in the RHOAI Model Catalog.
 
@@ -22,7 +22,7 @@ GuideLLM is used in Red Hat to produce the performance benchmarks for the [Red H
 
 GuideLLM is a CLI that will send requests to a model backend. It can be configured in various ways to affect the requests characteristics and how they're sent to the model backend including:
 
-- **Profile** - This refers to the profile that requests are sent. For instance, "synchronous" will send requests sequentially, "Throughput" will send many requests concurrently to find the theoretical max concurrency.
+- **Profile** - This refers to the profile in which requests are sent. For instance, "synchronous" will send requests sequentially, "Throughput" will send many requests concurrently to find the theoretical max concurrency.
 - **Data** - The characteristics of the body of the request. This can be synthetically generated, or use a dataset.
 - **Constraints** - When to stop the stream of requests. Can be time or request based.
 
@@ -204,20 +204,20 @@ GPU demo (`granite-tiny-gpu`, streams 1/4/8/16):
 
 </details>
 
-Once GuideLLM has finished it's configured run, you'll get the output such as above. The results are divided so you can easily see:
+Once GuideLLM has finished its configured run, you'll get the output such as above. The results are divided so you can easily see:
 
 - **The run summary** - For each stream, the number of total, failed and successful requests, and summary latency and throughput info.
-- **Text and token statistics**: - Number of words, characters and tokens inputted and outputted, per second and per request.
+- **Text and token statistics** - Number of words, characters and tokens inputted and outputted, per second and per request.
 - **Request latency statistics** - End-to-end (E2E) latency, time to first token (TTFT), inter-token latency (ITL), time per output token (TPOT), each with the mean, median and P95 quartile.
 - **Throughput statistics** - Input, output and total tokens generated per second.  
 
 ### Use against the demo models
 
-[`benchmark-demo-models.sh`](https://github.com/rh-aiservices-bu/CAI-Field-Manual-Inference/blob/main/scripts/benchmark-demo-models.sh) runs GuideLLM against whichever [demo models](../../demos/) you have currently deployed and is in a `Ready` state.
+[`benchmark-demo-models.sh`](https://github.com/rh-aiservices-bu/CAI-Field-Manual-Inference/blob/main/scripts/benchmark-demo-models.sh) runs GuideLLM against whichever [demo models](../../demos/) you have currently deployed and are in a `Ready` state.
 
 For the sake of demonstration, the GuideLLM runs are always using the same fixed `concurrent` profile - The CPU runs 1/2/4 concurrent streams, whereas the GPU runs will run 1/4/8/16 concurrent streams. 
 
-You can use run GuideLLM against the demo models using this script;
+You can run GuideLLM against the demo models using this script:
 
 ```bash
 ./scripts/benchmark-demo-models.sh

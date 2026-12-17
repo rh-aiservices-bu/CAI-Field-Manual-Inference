@@ -20,7 +20,7 @@ Serving a lightweight HR assistance [quickstart](https://docs.redhat.com/en/lear
 
 ### [llm-d-playbooks](https://github.com/opendatahub-io/llm-d-playbooks/tree/main/05-deploy-and-benchmark)
 
-A demo for llm-d that deploys multiple repliacs of a model with both vLLM and llm-d, then runs performance benchmarking against them to demonstrate llm-d's strengths.
+A demo for llm-d that deploys multiple replicas of a model with both vLLM and llm-d, then runs performance benchmarking against them to demonstrate llm-d's strengths.
 
 ### [llm-d-flowcontrol](https://github.com/rh-aiservices-bu/llm-d-flowcontrol/tree/main)
 

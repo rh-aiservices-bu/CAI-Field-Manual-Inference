@@ -36,13 +36,13 @@ The tool will simulate various configurations until it finds one that hits your 
  - Max Time Per Output Token <30ms
  - Max Time to First Token <1s
 
-The tool estimated that using 8 NVIDIA L40s was sufficient.
+The tool estimated that using 8 NVIDIA L40S was sufficient.
 
 ![image](./img/configiq-sp.png)
 
 ### Performance Predictor
 
-The [performance predictor](https://configiq.io/predict?v=1) gives you an idea of "baseline" performance metrics that you can expect for your given model, and it's deployment parameters.
+The [performance predictor](https://configiq.io/predict?v=1) gives you an idea of "baseline" performance metrics that you can expect for your given model, and its deployment parameters.
 
 For example, say I have the current environment:
   - Hardware: NVIDIA L40S x4
@@ -61,7 +61,7 @@ If you know you want a specific model, you can do some maths to figure out your 
 This process also allows you to work backwards, so, if you already have hardware, you can use this to check if a prospective model will actually fit!
 
 LLMs fill a GPU's VRAM with 2 major components;
-  - it's model weights
+  - its model weights
   - the KV cache
 
 With the relationship being:
@@ -72,10 +72,10 @@ Total VRAM = 1.1 × (Model Weights + (Single full-length Request × Desired Conc
 
 Where:
   - 1.1 is accounting for an aimed 90% GPU utilisation
-  - `Model Weights` and `Single full-length Request` is what we will work out.
+  - `Model Weights` and `Single full-length Request` are what we will work out.
   - `Desired Concurrency` is how many concurrent requests (or people) you expect to use this model.
 
-Lets work through this with an example model like [Microsoft's Phi-4 model](https://huggingface.co/microsoft/phi-4) (14B Parameters).
+Let's work through this with an example model like [Microsoft's Phi-4 model](https://huggingface.co/microsoft/phi-4) (14B Parameters).
 
 ### Model Weights
 
@@ -88,7 +88,7 @@ Model Weights (in GB) = Number of Parameters (in billions) × (Bits per weight �
 Applying our example model to this;
 
 - At BF**16**, our maths looks like this `14 × (16 ÷ 8)` - which equals **28GB**.
-- By comparison, if we took a [Red Hat quantised version](https://huggingface.co/RedHatAI/phi-4-FP8-dynamic), that uses FP**8** format, we'd get `14 × (8 ÷ 8)` - which halfs the model weights requirement to **14GB**
+- By comparison, if we took a [Red Hat quantised version](https://huggingface.co/RedHatAI/phi-4-FP8-dynamic), that uses FP**8** format, we'd get `14 × (8 ÷ 8)` - which halves the model weights requirement to **14GB**
 
 ### KV Cache
 
@@ -102,7 +102,7 @@ KV Bytes per token = 2 × Number of Layers × Number of KV Heads × Head Dimensi
 ```
 
 - "Number of Layers" & "Number of KV Heads" are usually found in a model's [`config.json`](https://huggingface.co/microsoft/phi-4/blob/main/config.json) as `num_hidden_layers` and `num_key_value_heads` respectively.
-- "Head Dimension" is either in the `config.json` (for newer models) under `head_dim` - or you need to work it out manually by diving [`hidden_size`](https://huggingface.co/microsoft/phi-4/blob/main/config.json#L12) by [`num_attention_heads`](https://huggingface.co/microsoft/phi-4/blob/main/config.json#L17) in the `config.json` 
+- "Head Dimension" is either in the `config.json` (for newer models) under `head_dim` - or you need to work it out manually by dividing [`hidden_size`](https://huggingface.co/microsoft/phi-4/blob/main/config.json#L12) by [`num_attention_heads`](https://huggingface.co/microsoft/phi-4/blob/main/config.json#L17) in the `config.json` 
 - "Bytes per Element" is the number of bytes in the format that the KV Cache is stored in. (i.e. 2 for BF16, 1 for FP8)
 
 Plugging Phi-4 in;
@@ -117,8 +117,8 @@ And if we take those numbers, and multiply it by the `max_model_len`, you get th
 
 ### Total
 
-So - We finally have our numbers; lets put them together and figure out how much VRAM we need. I'll show some different contexts so you can get an idea of the range of numbers this can be;
+So - we finally have our numbers; let's put them together and figure out how much VRAM we need. I'll show some different contexts so you can get an idea of the range of numbers this can be;
 
-- Using a full weight PHI-4, full-weight KV Cache, and handlng 100 people's requests at once; `1.1 × (28 + (3.3 × 100))` **our VRAM requirement would be `393.8GB`!** 
+- Using a full weight PHI-4, full-weight KV Cache, and handling 100 people's requests at once; `1.1 × (28 + (3.3 × 100))` **our VRAM requirement would be `393.8GB`!** 
 
 - Using an FP8 quantised PHI-4 and KV cache, handling only 5 people's requests at once; `1.1 × (14 + (1.65 × 5))` we'd **only need `24.5GB` of VRAM**.

@@ -35,7 +35,7 @@ This weighting prioritises KV cache reuse while keeping load reasonably balanced
 
 The `prefix-cache-scorer` in this default profile uses hash-based cache hit detection, so **it works in disconnected/air-gapped environments** too.
 
-You can override the default profile in two, mutally exclusive, ways;
+You can override the default profile in two, mutually exclusive, ways:
 
 ### Inline
 
@@ -44,7 +44,7 @@ Embedding the configuration directly in `LLMInferenceObject`'s spec. Obviously, 
 Here's an example, applied to the granite-tiny LLMInferenceService object shown in the [llm-d overview](../overview/index.md)
 
 <details>
-<summary> Inline Scheduler Config </Summary>
+<summary> Inline Scheduler Config </summary>
 
 ```yaml
 apiVersion: serving.kserve.io/v1alpha1
@@ -173,7 +173,7 @@ spec:
 
 ### Extended Scheduler Plugins
 
-The plugins that are available to you are depending on the version of llm-d you have. Info about this was mentioned in the [Overview section](../overview/index.md#what-llm-d-version-do-i-have)
+The plugins that are available to you depend on the version of llm-d you have. Info about this was mentioned in the [Overview section](../overview/index.md#what-llm-d-version-do-i-have)
 
 Ensuring you're on the correct version of the llm-d docs, you can see a subsection of the plugins available to you in the [llm-d documentation](https://llm-d.ai/docs/0.9/architecture/core/router/epp/scheduling#concrete-plugins).
 
@@ -194,7 +194,7 @@ If you only have one workload type with uniform SLAs, flow control adds unnecess
 
 ### Enabling flow control
 
-Flow control is configured in the same `EndPointPickerConfig` block as the scheduler plugins - you can apply it with either method, inline or via a configMap. Here's an example of what it looks like:
+Flow control is configured in the same `EndpointPickerConfig` block as the scheduler plugins - you can apply it with either method, inline or via a configMap. Here's an example of what it looks like:
 
 <details>
 <summary> EPP Flow Control Config </summary>
@@ -217,7 +217,7 @@ plugins:
       metricsStalenessThreshold: 200ms
 ```
 
-Both `queueDepthThreshold` and `kvCacheUtilThreshold` control when the pool is considered saturated. Lowering `queueDepthThreshold` toward 1 for maximum fairness, or raise it toward your model server's max batch size for maximum throughput.
+Both `queueDepthThreshold` and `kvCacheUtilThreshold` control when the pool is considered saturated. Lowering `queueDepthThreshold` toward 1 gives maximum fairness, or raising it toward your model server's max batch size gives maximum throughput.
 
 </details>
 
@@ -249,7 +249,7 @@ spec:
 | Standard | 0 (default) | Standard API calls |
 | Sheddable | -1 | Batch workloads |
 
-### Gotchyas
+### Gotchas
 
 #### Naming `InferenceObjectives` 
 
@@ -257,7 +257,7 @@ Flow control relies on the Gateway's `AuthPolicy` injecting the `x-gateway-infer
 
 The value of this header, is based on how you authenticate to the model, so, the name of the `InferenceObjective` **must** correlate. 
 
-If you're authenticating via;
+If you're authenticating via:
   - Service account token - the `InferenceObject` must be named the same as the namespace of the service account.
   - User tokens - the `InferenceObject` must be named "authenticated".
   - Anonymous requests - the `InferenceObject` must be named "unauthenticated".

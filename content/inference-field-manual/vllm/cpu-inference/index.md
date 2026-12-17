@@ -19,7 +19,7 @@ Examples on how to set this particular variable in `LLMInferenceService` and `In
 
 ## Example Manifest
 
-Below is an example manfiest that, when applied, will deploy [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), without llm-d or MaaS enabled.
+Below is an example manifest that, when applied, will deploy [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), without llm-d or MaaS enabled.
 
 ```yaml
 apiVersion: serving.kserve.io/v1alpha1
@@ -55,4 +55,4 @@ spec:
 
 Note the following:
 
-- `spec.template.containers[0].image` has to be specifically defined. When not defined, the default vLLM image being used is a NVIDIA/CUDA enabled one. 
+- `spec.template.containers[0].image` has to be specifically defined. When not defined, the default vLLM image being used is an NVIDIA/CUDA-enabled one. 

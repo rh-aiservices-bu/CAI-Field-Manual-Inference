@@ -6,7 +6,7 @@ icon: fa-solid fa-vial
 ---
 This section is focussed on confirming that your current environment is in a known good state before we address anything else. In aid of this, the [smoke test script](https://github.com/rh-aiservices-bu/CAI-Field-Manual-Inference/blob/main/scripts/inf-smoke-test.sh) is included in this repo.
 
-The smoke test is **not** provisioning an environment, to a known good state. See the [Pre Reqs](#pre-reqs) below for what's expected to exist before running the script.
+The smoke test does **not** provision an environment to a known-good state. See the [Pre Reqs](#pre-reqs) below for what's expected to exist before running the script.
 
 > [!NOTE]
 > For directions on installing Red Hat OpenShift AI, please refer to the [Red Hat Documentation](https://docs.redhat.com/en/documentation/red_hat_openshift_ai/latest/install-rhoai_3_install_and_deploy_openshift_ai_in_connected_environments).
@@ -32,7 +32,7 @@ The smoke test is **not** provisioning an environment, to a known good state. Se
 - Checks metrics - Ensure metrics are being accurately collected about the model.
 
 > [!NOTE]
-> The script checks health, it doesn't install anything. Any issues will be flagged, but not fixed automatically.
+> The script checks health; it doesn't install anything. Any issues will be flagged, but not fixed automatically.
 
 ## Run inf-smoke-test.sh
 
