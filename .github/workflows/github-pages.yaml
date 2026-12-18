@@ -61,7 +61,10 @@ jobs:
           extended: true
 
       - name: Install Dart Sass
-        run: npm install -g sass-embedded
+        # Pinned below 2.0: that release drops the legacy global colour
+        # functions (red()/green()/blue()) pinned oink v1.4.0's bundled
+        # Bootstrap SCSS still relies on.
+        run: npm install -g sass-embedded@1.109.0
 
       - name: Record build tool versions
         run: |
@@ -112,7 +115,10 @@ jobs:
           extended: true
 
       - name: Install Dart Sass
-        run: npm install -g sass-embedded
+        # Pinned below 2.0: that release drops the legacy global colour
+        # functions (red()/green()/blue()) pinned oink v1.4.0's bundled
+        # Bootstrap SCSS still relies on.
+        run: npm install -g sass-embedded@1.109.0
 
       - name: Record build tool versions
         run: |
