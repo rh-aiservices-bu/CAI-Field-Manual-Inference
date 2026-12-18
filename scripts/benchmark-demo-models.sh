@@ -90,10 +90,10 @@ for entry in "${found[@]}"; do
   model_name="$(oc get "llminferenceservice/${svc}" -n "${ns}" -o jsonpath='{.spec.model.name}')"
   target_url="$(oc get "llminferenceservice/${svc}" -n "${ns}" -o jsonpath='{.status.url}')"
 
-  # The shared external gateway (openshift-ai-inference) enforces auth
-  # regardless of the per-model security.opendatahub.io/enable-auth
-  # annotation, so always send a token — harmless if the gateway doesn't
-  # actually require it for a given route.
+  # The shared external gateway (e.g. openshift-ai-inference or data-science-gateway
+  # depending on the stack) enforces auth regardless of the per-model
+  # security.opendatahub.io/enable-auth annotation, so always send a token —
+  # harmless if the gateway doesn't require it for a given route.
   token="$(oc whoami -t)"
 
   info "Benchmarking ${svc} (${ns}) via ${target_url} ..."

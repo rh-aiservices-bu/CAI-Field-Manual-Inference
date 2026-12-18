@@ -38,8 +38,11 @@ SIMULATOR_NAME="cpu-simulator"
 GPU_MODEL_NAME="granite-tiny-gpu"
 GPU_MODEL_TIMEOUT="${GPU_MODEL_TIMEOUT:-900s}"
 
-# Set by check_stack_configuration; gates check_maas_inference_request and the
-# extra gateway ref added to the simulator model.
+# Base (non-MaaS) inference gateway — discovered in check_stack_configuration
+# from the cluster's real Gateways. Env overrides let the test target a
+# different gateway without editing the script (e.g. INFERENCE_GATEWAY_NAME=data-science-gateway).
+INFERENCE_GATEWAY_NAME="${INFERENCE_GATEWAY_NAME:-}"
+INFERENCE_GATEWAY_NS="${INFERENCE_GATEWAY_NS:-}"
 MAAS_ENABLED=false
 MAAS_TENANT_NS=""
 MAAS_GATEWAY_NAME=""
@@ -194,35 +197,62 @@ check_stack_configuration() {
   else
     ok "stack: RHOAI basic (Models-as-a-Service not enabled)"
   fi
+
+  # Discover the non-MaaS inference gateway — the default entrypoint models
+  # attach to when no explicit router.gateway.refs is set. Env overrides
+  # (INFERENCE_GATEWAY_NAME/NS) bypass discovery; otherwise probe known
+  # gateway names in preference order. The KServe controller's
+  # GlobalConfig.kserveIngressGateway (inferenceservice-config) hardcodes
+  # openshift-ai-inference on some stacks, but the real Gateway provisioned
+  # by GatewayConfig on RHOAI 3.5+ is data-science-gateway — discovery lets
+  # the script target what actually exists.
+  if [[ -z "${INFERENCE_GATEWAY_NAME}" ]]; then
+    for _gw in openshift-ai-inference data-science-gateway; do
+      if oc get gateway "${_gw}" -n openshift-ingress >/dev/null 2>&1; then
+        INFERENCE_GATEWAY_NAME="${_gw}"
+        INFERENCE_GATEWAY_NS="openshift-ingress"
+        break
+      fi
+    done
+  else
+    INFERENCE_GATEWAY_NS="${INFERENCE_GATEWAY_NS:-openshift-ingress}"
+  fi
+
+  if [[ -n "${INFERENCE_GATEWAY_NAME}" ]]; then
+    info "Inference gateway: ${INFERENCE_GATEWAY_NS}/${INFERENCE_GATEWAY_NAME}"
+  else
+    info "No base inference gateway discovered — models will need explicit gateway refs"
+  fi
 }
 
 check_ai_inference_gateway() {
-  info "Checking the AI inference gateway (Gateway/openshift-ai-inference)..."
+  if [[ -z "${INFERENCE_GATEWAY_NAME}" ]]; then
+    fail "no base inference gateway found (checked openshift-ai-inference, data-science-gateway in openshift-ingress) — models deployed without an explicit router.gateway.refs won't be reachable"
+    mark_failed
+    return
+  fi
 
-  # This is the default, non-MaaS entrypoint: an LLMInferenceService with no
-  # router.gateway.refs set is attached here automatically by KServe (see
-  # check_deploy_simulator_model/check_deploy_gpu_model below). It has to
-  # exist and be healthy before any model deployed that way is reachable,
-  # independent of whether MaaS is also enabled.
-  if ! oc get gateway openshift-ai-inference -n openshift-ingress >/dev/null 2>&1; then
-    fail "no Gateway/openshift-ai-inference found in openshift-ingress — models deployed without an explicit router.gateway.refs won't be reachable"
+  info "Checking the AI inference gateway (Gateway/${INFERENCE_GATEWAY_NAME} in ${INFERENCE_GATEWAY_NS})..."
+  if ! oc get gateway "${INFERENCE_GATEWAY_NAME}" -n "${INFERENCE_GATEWAY_NS}" >/dev/null 2>&1; then
+    fail "Gateway/${INFERENCE_GATEWAY_NAME} not found in ${INFERENCE_GATEWAY_NS} — models deployed without an explicit router.gateway.refs won't be reachable"
     mark_failed
     return
   fi
 
   local accepted programmed
-  accepted="$(oc get gateway openshift-ai-inference -n openshift-ingress -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}' 2>/dev/null)"
-  programmed="$(oc get gateway openshift-ai-inference -n openshift-ingress -o jsonpath='{.status.conditions[?(@.type=="Programmed")].status}' 2>/dev/null)"
+  accepted="$(oc get gateway "${INFERENCE_GATEWAY_NAME}" -n "${INFERENCE_GATEWAY_NS}" -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}' 2>/dev/null)"
+  programmed="$(oc get gateway "${INFERENCE_GATEWAY_NAME}" -n "${INFERENCE_GATEWAY_NS}" -o jsonpath='{.status.conditions[?(@.type=="Programmed")].status}' 2>/dev/null)"
 
   if [[ "${accepted}" != "True" || "${programmed}" != "True" ]]; then
-    fail "Gateway/openshift-ai-inference is unhealthy (Accepted=${accepted:-<none>}, Programmed=${programmed:-<none>})"
-    oc get gateway openshift-ai-inference -n openshift-ingress -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.status}{" "}{.reason}{"\n"}{end}' >&2 || true
+    fail "Gateway/${INFERENCE_GATEWAY_NAME} is unhealthy (Accepted=${accepted:-<none>}, Programmed=${programmed:-<none>})"
+    oc get gateway "${INFERENCE_GATEWAY_NAME}" -n "${INFERENCE_GATEWAY_NS}" -o jsonpath='{range .status.conditions[*]}{.type}{"="}{.status}{" "}{.reason}{"\n"}{end}' >&2 || true
     mark_failed
     return
   fi
 
-  ok "Gateway/openshift-ai-inference is Accepted and Programmed"
+  ok "Gateway/${INFERENCE_GATEWAY_NAME} in ${INFERENCE_GATEWAY_NS} is Accepted and Programmed"
 }
+
 
 ensure_namespace() {
   if ! oc get namespace "${NAMESPACE}" >/dev/null 2>&1; then
@@ -271,14 +301,14 @@ check_deploy_simulator_model() {
 
   ensure_namespace
 
-  # router.gateway.refs is omitted by default: confirmed on a live RHOAI 3.5
-  # cluster that KServe then defaults to the cluster's AI inference gateway
-  # (status.router.gateways -> Gateway openshift-ai-inference in
-  # openshift-ingress) rather than requiring a MaaS-specific gateway ref.
-  # When MaaS is enabled, both gateway refs are listed explicitly — confirmed
-  # on a live cluster that an LLMInferenceService can attach HTTPRoutes to
-  # multiple gateways at once, so this one service stays reachable through
-  # both paths rather than needing a second deployment.
+  # Build gateway refs from discovery: the base gateway is whatever was found
+  # in check_stack_configuration (openshift-ai-inference on older stacks,
+  # data-science-gateway on RHOAI 3.5+). On this stack data-science-gateway
+  # only allows routes from redhat-ods-applications/openshift-ingress, so
+  # attaching inf-smoke-test to it is rejected with NotAllowedByListeners —
+  # verified live via HTTPRoute parents status. When MaaS is enabled, route
+  # only through the MaaS gateway; otherwise use the base gateway explicitly
+  # (or bare if none was discovered, letting KServe default).
   local gateway_refs="router:
     route: {}"
   if [[ "${MAAS_ENABLED}" == true ]]; then
@@ -286,10 +316,15 @@ check_deploy_simulator_model() {
     route: {}
     gateway:
       refs:
-        - name: openshift-ai-inference
-          namespace: openshift-ingress
         - name: ${MAAS_GATEWAY_NAME}
           namespace: ${MAAS_GATEWAY_NS}"
+  elif [[ -n "${INFERENCE_GATEWAY_NAME}" ]]; then
+    gateway_refs="router:
+    route: {}
+    gateway:
+      refs:
+        - name: ${INFERENCE_GATEWAY_NAME}
+          namespace: ${INFERENCE_GATEWAY_NS}"
   fi
 
   if ! cat <<EOF | oc apply -f - >/dev/null
@@ -506,23 +541,31 @@ check_inference_request() {
   fi
 
   # --- external ---
-  local ext_url http_code
-  ext_url="$(oc get "llminferenceservice/${SIMULATOR_NAME}" -n "${NAMESPACE}" -o jsonpath='{.status.url}' 2>/dev/null)"
-
-  if [[ -z "${ext_url}" ]]; then
-    fail "LLMInferenceService/${SIMULATOR_NAME} has no status.url — cannot test external inference"
-    mark_failed
+  # When MaaS governs this model, the raw gateway route is intercepted
+  # by Authorino and returns 403/500 (live-verified: status.url + oc token
+  # -> 500, MaaS API key -> 200). Skip direct checks; the MaaS section
+  # validates inference through the proper path.
+  if [[ "${MAAS_ENABLED}" == true ]]; then
+    info "Skipping direct external inference check (MaaS-governed — see MaaS gateway check)"
   else
-    http_code="$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' "${ext_url}/v1/chat/completions" \
-      -H "Authorization: Bearer ${token}" \
-      -H "Content-Type: application/json" \
-      -d "${body}" 2>/dev/null || true)"
+    local ext_url http_code
+    ext_url="$(oc get "llminferenceservice/${SIMULATOR_NAME}" -n "${NAMESPACE}" -o jsonpath='{.status.url}' 2>/dev/null)"
 
-    if [[ "${http_code}" == "200" ]]; then
-      ok "external inference request to ${ext_url} returned HTTP 200"
-    else
-      fail "external inference request to ${ext_url} returned HTTP ${http_code:-<no response>}, expected 200"
+    if [[ -z "${ext_url}" ]]; then
+      fail "LLMInferenceService/${SIMULATOR_NAME} has no status.url — cannot test external inference"
       mark_failed
+    else
+      http_code="$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' "${ext_url}/v1/chat/completions" \
+        -H "Authorization: Bearer ${token}" \
+        -H "Content-Type: application/json" \
+        -d "${body}" 2>/dev/null || true)"
+
+      if [[ "${http_code}" == "200" ]]; then
+        ok "external inference request to ${ext_url} returned HTTP 200"
+      else
+        fail "external inference request to ${ext_url} returned HTTP ${http_code:-<no response>}, expected 200"
+        mark_failed
+      fi
     fi
   fi
 
@@ -533,18 +576,29 @@ check_inference_request() {
   # or command-line args — embedding it directly in the pod's command was
   # flagged (correctly) as a credential-leakage risk, since pod specs stay
   # readable by anyone with namespace access.
-  #
   # When MaaS is enabled the simulator has two gateways, so status.addresses
   # carries several "gateway-internal" entries (one per gateway, per
   # http/https listener) — confirmed on a live cluster that a plain name
-  # filter picks whichever happens to come first, not necessarily
-  # openshift-ai-inference. Filter on origin.name too, via a delimited line
-  # format rather than a jsonpath filter expression (kubectl's jsonpath
-  # doesn't reliably support compound `&&` filters across versions).
+  # filter picks whichever happens to come first, not necessarily the base
+  # gateway. Filter on origin.name too, via a delimited line format rather
+  # than a jsonpath filter expression (kubectl's jsonpath doesn't reliably
+  # support compound && filters across versions).
   local int_url
-  int_url="$(oc get "llminferenceservice/${SIMULATOR_NAME}" -n "${NAMESPACE}" \
-    -o jsonpath='{range .status.addresses[*]}{.name}{"|"}{.origin.name}{"|"}{.url}{"\n"}{end}' 2>/dev/null \
-    | awk -F'|' '$1 == "gateway-internal" && $2 == "openshift-ai-inference" {print $3; exit}')"
+  if [[ "${MAAS_ENABLED}" == true ]]; then
+    # MaaS-only: data-science-gateway rejects inf-smoke-test, so pick MaaS internal
+    int_url="$(oc get "llminferenceservice/${SIMULATOR_NAME}" -n "${NAMESPACE}" \
+      -o jsonpath='{range .status.addresses[*]}{.name}{"|"}{.origin.name}{"|"}{.url}{"\n"}{end}' 2>/dev/null \
+      | awk -F'|' -v gw="${MAAS_GATEWAY_NAME}" '$1 == "gateway-internal" && $2 == gw {print $3; exit}')"
+  else
+    local _base_gw="${INFERENCE_GATEWAY_NAME:-}"
+    int_url="$(oc get "llminferenceservice/${SIMULATOR_NAME}" -n "${NAMESPACE}" \
+      -o jsonpath='{range .status.addresses[*]}{.name}{"|"}{.origin.name}{"|"}{.url}{"\n"}{end}' 2>/dev/null \
+      | awk -F'|' -v gw="${_base_gw}" '$1 == "gateway-internal" && (gw == "" || $2 == gw) {print $3; exit}')"
+  fi
+  if [[ "${MAAS_ENABLED}" == true ]]; then
+    info "Skipping direct internal inference check (MaaS-governed — see MaaS gateway check)"
+    return
+  fi
 
   if [[ -z "${int_url}" ]]; then
     fail "LLMInferenceService/${SIMULATOR_NAME} has no gateway-internal address — cannot test internal inference"
@@ -793,6 +847,21 @@ check_metrics() {
   token="$(oc whoami -t 2>/dev/null)"
   query="vllm:num_requests_running{namespace=\"${NAMESPACE}\",llm_isvc_name=\"${SIMULATOR_NAME}\"}"
 
+  # Lightweight/SNO clusters often have the openshift-user-workload-monitoring
+  # namespace but no Prometheus in it (only openshift-monitoring/k8s), so
+  # PodMonitors created by the LLMInferenceService are never scraped — the
+  # thanos query will always return empty. Detect this and degrade to a soft
+  # skip rather than failing the whole smoke test. Note: oc get with no
+  # results still exits 0, so check the item list, not the exit code.
+  if [[ -z "$(oc get prometheus -n openshift-user-workload-monitoring -o jsonpath='{.items[*].metadata.name}' 2>/dev/null)" ]]; then
+    if oc get namespace openshift-user-workload-monitoring >/dev/null 2>&1; then
+      info "Skipping metrics check — no Prometheus in openshift-user-workload-monitoring (only k8s Prometheus present; PodMonitors not scraped on this cluster)"
+    else
+      info "Skipping metrics check — no openshift-user-workload-monitoring namespace (user workload monitoring not enabled on this cluster)"
+    fi
+    return
+  fi
+
   local attempt response
   for attempt in 1 2 3 4 5 6 7 8; do
     response="$(curl -sk --max-time 20 "${thanos_url}/api/v1/query" \
@@ -811,6 +880,7 @@ check_metrics() {
   printf '%s\n' "${response}" >&2
   mark_failed
 }
+
 
 # --- main --------------------------------------------------------------------
 
